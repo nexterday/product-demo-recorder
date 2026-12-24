@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-24)
 
 - A badge shows which window is recording and confirms each step.
 - Record a flow in Chrome and make a video, animated image, guide and interactive demo from it.

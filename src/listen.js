@@ -19,12 +19,12 @@
     }
     badge.label.textContent = text;
   }
-  const start = () => show('Recording');
+  const start = () => show('Recording. Close this window to finish');
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start); else start();
 
   const send = (step) => {
     try { if (window.frameElement) step.frame = lib().describeFrame(window.frameElement); } catch { /* another site's frame */ }
-    return window.__demoRecorderStep(step).then((count) => { if (count) show(`Step ${count} recorded`); }).catch(() => {});
+    return window.__demoRecorderStep(step).then((count) => { if (count) show(`Step ${count} recorded. Close this window to finish`); }).catch(() => {});
   };
   const TEXT = 'input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]):not([type=file]),textarea,[contenteditable=true],[contenteditable=""]';
 

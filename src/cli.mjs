@@ -81,7 +81,8 @@ async function main() {
     const flow = await session.finish();
     if (!flow.steps.length) throw new StepError('Nothing was recorded. Use the Chrome window with the red "Recording" badge; it confirms every step.');
     await saveFlow(out, flow);
-    return log(`Saved ${flow.steps.length} steps to ${out}`);
+    log(`Saved ${flow.steps.length} steps to ${out}`);
+    return log(`\nNow make the video and guide:\n  demo-recorder render ${/^[\w./-]+$/.test(out) ? out : `'${out.replaceAll("'", "'\\''")}'`}`);
   }
   if (command === 'compare') {
     if (!second) throw new StepError('Name two output folders: demo-recorder compare <old> <new>.');
@@ -146,7 +147,7 @@ async function main() {
     log(`Updated ${changed.length + skip.length} step(s) in ${input}`);
   }
   if (report.changedImages !== null) log(`${report.changedImages} of ${report.images.length} images changed since the last run`);
-  log(`Wrote ${out}` + (report.video ? ` (${report.video.seconds}s video)` : ''));
+  log(`Wrote ${out}` + (report.video ? ` (${report.video.seconds}s video)\nVideo: ${resolve(out, 'demo.mp4')}` : ''));
 }
 
 main().catch(async (error) => {
