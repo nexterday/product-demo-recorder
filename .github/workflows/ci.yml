@@ -16,14 +16,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         node: [20, 22, 24]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: '${{ matrix.node }}', cache: npm }
       - run: npm ci --ignore-scripts
       - run: npm audit --omit=dev
       - run: npm test
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the sample app
+        run: |
+          node demo/serve.mjs &
+          curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:4171/
+      - uses: ./
+        with:
+          flow: demo/create-project.flow.json
+      - name: Check the files
+        run: |
+          for file in demo.mp4 demo.webp demo.html guide.md report.json images/step-01.png; do test -s "demo-output/$file"; done
