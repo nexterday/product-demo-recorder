@@ -21,7 +21,7 @@ jobs:
   demo:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: npm ci && (npm start &) && npx --yes wait-on http://localhost:3000
       - uses: nexterday/product-demo-recorder@main
         with:
