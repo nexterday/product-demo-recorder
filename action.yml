@@ -26,7 +26,7 @@ runs:
       run: |
         node "$GITHUB_ACTION_PATH/src/cli.mjs" render "$FLOW" -o "$OUTPUT" ${URL:+--url "$URL"}
         grep -v '!\[' "$OUTPUT/guide.md" >> "$GITHUB_STEP_SUMMARY"
-    - uses: actions/upload-artifact@v5
+    - uses: actions/upload-artifact@v7
       with:
         name: demo-recorder
         path: ${{ inputs.output }}
