@@ -1,3 +1,6 @@
+// Copyright 2026 Nexterday
+// SPDX-License-Identifier: Apache-2.0
+
 // Runs inside the page while recording and reports what the user does.
 (() => {
   if (window.__demoRecorderListening) return;

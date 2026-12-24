@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright 2026 Nexterday
+// SPDX-License-Identifier: Apache-2.0
+
 import { readFile, stat } from 'node:fs/promises';
 import { basename, dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
