@@ -2,7 +2,7 @@
 
 ## 0.1.0 (2026-12-24)
 
-- A badge shows which window is recording and confirms each step.
+- The recording window confirms each step and has a Stop button.
 - Record a flow in Chrome and make a video, animated image, guide and interactive demo from it.
 - Find moved and renamed elements again, and stop when a match is not safe.
 - Repair, accept or skip single steps.

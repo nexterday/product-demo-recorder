@@ -14,7 +14,7 @@ import { prepare, privateFile, saveSession, startUrl } from './session.mjs';
 const HELP = `demo-recorder: record a web app once, regenerate its video and guide any time
 
   demo-recorder record <url> [-o demo.flow.json] [--title "Create a project"]
-      Opens Chrome. Click through your app, then close the window.
+      Opens Chrome. Click through your app, then press Stop.
   demo-recorder login <url> [-o .demo-recorder/session.json]
       Opens Chrome. Sign in, then close the window. Use the result with --session.
   demo-recorder render <flow.json> [-o out/<name>] [--url <url>] [--update] [--accept <step>] [--skip <step>] [--no-video]
@@ -72,14 +72,15 @@ async function main() {
     const out = resolve(values.out || 'demo.flow.json');
     if (await stat(out).catch(() => null)) throw new StepError(`${out} already exists. Choose another name with -o.`);
     const session = await record(input, { title: values.title, state: await prepare({ ...setup, url: input }), log });
-    log('Recording. Click through your app in the Chrome window with the red "Recording" badge.\nEach step appears here. Close that window when you are done (or press Ctrl+C here).');
+    log('Recording. Click through your app in the Chrome window that just opened.\nEach step appears here. Press the red Stop button in that window when you are done.');
     await new Promise((done) => {
       process.once('SIGINT', done);
+      session.stopped.then(done);
       session.page.once('close', done);
       session.browser.once('disconnected', done);
     });
     const flow = await session.finish();
-    if (!flow.steps.length) throw new StepError('Nothing was recorded. Use the Chrome window with the red "Recording" badge; it confirms every step.');
+    if (!flow.steps.length) throw new StepError('Nothing was recorded. Use the Chrome window with the red Stop button; it confirms every step.');
     await saveFlow(out, flow);
     log(`Saved ${flow.steps.length} steps to ${out}`);
     return log(`\nNow make the video and guide:\n  demo-recorder render ${/^[\w./-]+$/.test(out) ? out : `'${out.replaceAll("'", "'\\''")}'`}`);

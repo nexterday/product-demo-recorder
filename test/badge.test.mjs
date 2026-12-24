@@ -28,12 +28,23 @@ test('the badge shows while recording, lets clicks through and stays out of repl
   const session = await record(url, { headless: true });
   assert.equal(await session.page.locator('demo-recorder-badge').count(), 1);
   const box = await session.page.locator('button').boundingBox();
-  await session.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await session.page.mouse.click(box.x + 20, box.y + box.height / 2);
   await session.page.waitForTimeout(200);
   const flow = await session.finish();
   assert.deepEqual(flow.steps.map((s) => s.target.name), ['Under the badge']);
   const [with_, without] = await Promise.all([replay(flow), replay({ ...flow, steps: [] })]);
   assert.ok(with_.opening.at(-1).image.equals(without.opening.at(-1).image));
+});
+
+test('Stop ends the recording, keeps the typing and is not a step', async () => {
+  const session = await record(url, { headless: true });
+  await session.page.click('[name=city]');
+  await session.page.keyboard.type('Bern');
+  const box = await session.page.locator('demo-recorder-badge').boundingBox();
+  await session.page.mouse.click(box.x + box.width - 30, box.y + box.height / 2);
+  await Promise.race([session.stopped, new Promise((_, fail) => setTimeout(() => fail(new Error('Stop did nothing')), 5000).unref())]);
+  const flow = await session.finish();
+  assert.deepEqual(flow.steps.map((s) => [s.action, s.value]), [['fill', 'Bern']]);
 });
 
 test('a secret typed during a repair becomes a variable, never a value', () => {
