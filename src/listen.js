@@ -1,10 +1,10 @@
 // Runs inside the page while recording and reports what the user does.
 (() => {
-  if (window.__retakeListening || window.top !== window) return;
+  if (window.__retakeListening) return;
   window.__retakeListening = true;
   const lib = () => window.__retakeLib;
   const send = (step) => window.__retakeStep(step);
-  const TEXT = 'input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]):not([type=file]),textarea';
+  const TEXT = 'input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]):not([type=file]),textarea,[contenteditable=true],[contenteditable=""]';
 
   let pending = null; // text field with unreported typing
   let implicitSubmit = false;
@@ -14,7 +14,7 @@
     const { el, target } = pending;
     pending = null;
     const secret = el.type === 'password' || /cc-|one-time-code/.test(el.autocomplete || '');
-    send({ action: 'fill', target, secret, value: secret ? null : el.value });
+    send({ action: 'fill', target, secret, value: secret ? null : el.value ?? el.innerText.trim() });
   }
 
   addEventListener('input', (e) => {
@@ -47,5 +47,6 @@
     flush();
     send({ action: 'click', target: lib().describe(el) });
   }, true);
+  addEventListener('blur', (e) => { if (pending && (e.target === pending.el || e.target === window)) flush(); }, true);
   addEventListener('pagehide', flush, true);
 })();

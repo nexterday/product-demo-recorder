@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import { launch, open, VIEWPORT } from './browser.mjs';
 import { describeStep } from './text.mjs';
 
-export async function record(url, { headless = false, title, log = () => {} } = {}) {
+export async function record(url, { headless = false, title, state, log = () => {} } = {}) {
   const steps = [];
   const browser = await launch({ headless });
   const onStep = (step) => {
@@ -16,7 +16,7 @@ export async function record(url, { headless = false, title, log = () => {} } = 
     steps.push(step);
     log(`${steps.length}. ${describeStep(step)}`);
   };
-  const { page } = await open(browser, { listen: true, onStep });
+  const { page } = await open(browser, { listen: true, onStep, state });
   await page.goto(url);
   const pageTitle = title || (await page.title()) || 'Demo';
   return {

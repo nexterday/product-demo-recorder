@@ -3,7 +3,7 @@
   if (window.__retakeLib) return;
 
   const SELECTOR = 'a[href],button,input:not([type=hidden]),select,textarea,summary,label,[role=button],[role=link],[role=tab],' +
-    '[role=menuitem],[role=option],[role=checkbox],[role=radio],[role=switch],[role=combobox],[onclick],[tabindex]:not([tabindex="-1"])';
+    '[role=menuitem],[role=option],[role=checkbox],[role=radio],[role=switch],[role=combobox],[onclick],[tabindex]:not([tabindex="-1"]),[contenteditable=true],[contenteditable=""]';
 
   // Words that interfaces commonly swap for each other.
   const SYNONYMS = [
@@ -33,12 +33,15 @@
   function visible(el) {
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
-    return el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    // Styled switches keep a fully transparent input on top of their own drawing.
+    const drawn = el.matches('input[type=checkbox],input[type=radio],input[type=file]');
+    return el.checkVisibility({ visibilityProperty: true, opacityProperty: !drawn });
   }
 
   function role(el) {
     const explicit = el.getAttribute('role');
     if (explicit) return explicit;
+    if (el.isContentEditable) return 'textbox';
     const tag = el.tagName.toLowerCase(), type = (el.getAttribute('type') || '').toLowerCase();
     if (tag === 'a') return 'link';
     if (tag === 'button' || tag === 'summary' || ['submit', 'button', 'reset', 'image'].includes(type)) return 'button';
@@ -63,9 +66,14 @@
     }
     if (el.matches('input[type=submit],input[type=button],input[type=reset]')) return clean(el.value);
     // A clickable card is known by its heading, not by all of its text.
-    const heading = !el.matches('a,button,summary,label,input,select,textarea,[role]') && el.querySelector('h1,h2,h3,h4,h5,h6');
+    const heading = !el.isContentEditable && !el.matches('a,button,summary,label,input,select,textarea,[role]') && el.querySelector('h1,h2,h3,h4,h5,h6');
     if (heading && clean(heading.innerText)) return clean(heading.innerText).slice(0, 80);
-    if (!el.matches('input,select,textarea') && clean(el.innerText)) return clean(el.innerText).slice(0, 80);
+    if (!el.matches('input,select,textarea') && !el.isContentEditable && clean(el.innerText)) {
+      // Keyboard hints are not part of what a button is called.
+      const hints = [...el.querySelectorAll('kbd')].map((k) => clean(k.innerText)).filter(Boolean);
+      const text = hints.reduce((t, hint) => (t.endsWith(' ' + hint) ? clean(t.slice(0, -hint.length)) : t), clean(el.innerText));
+      return text.slice(0, 80);
+    }
     return clean(el.getAttribute('placeholder') || el.getAttribute('title') || el.querySelector?.('img[alt]')?.alt ||
       el.querySelector?.('svg title')?.textContent || el.getAttribute('name') || '');
   }
@@ -82,7 +90,8 @@
     return clean(box.getAttribute('aria-label') || box.querySelector('h1,h2,h3,h4,legend')?.textContent || box.tagName.toLowerCase());
   }
 
-  const stableId = (id) => (id && !/\d{3,}|[:]|^(radix|react|ember|yui|mui)/i.test(id) ? id : null);
+  // Ids with long numbers or hashes are usually generated on every page load.
+  const stableId = (id) => (id && !/(?=[a-f]*\d)[\da-f]{8,}/i.test(id) && !/\d{3,}|[:]|^(radix|react|ember|yui|mui)/i.test(id) ? id : null);
   const path = (href) => { try { const u = new URL(href, location.href); return u.pathname + u.search; } catch { return null; } };
 
   function describe(el) {
@@ -100,6 +109,22 @@
     };
   }
 
+  // Position in the document. Only compared between two runs of the same version, such as another language.
+  function anchor(el) {
+    const parts = [];
+    for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+      parts.unshift(n.tagName.toLowerCase() + ':' + [...(n.parentElement?.children || [])].filter((c) => c.tagName === n.tagName).indexOf(n));
+    }
+    return parts.join('>');
+  }
+
+  function describeFrame(el) {
+    return {
+      id: stableId(el.id), name: el.getAttribute('name') || null, title: el.getAttribute('title'),
+      path: el.getAttribute('src') ? path(el.src) : null, index: [...document.querySelectorAll('iframe,frame')].indexOf(el),
+    };
+  }
+
   function candidates() {
     const found = [...document.querySelectorAll(SELECTOR)];
     // Clickable elements without semantics.
@@ -110,12 +135,13 @@
   }
 
   const PRESSABLE = new Set(['button', 'link', 'tab', 'menuitem']);
+  const TOGGLES = new Set(['checkbox', 'switch']);
   const TYPABLE = new Set(['textbox', 'searchbox', 'combobox']);
 
   // Returns 0..1, or 0 when the candidate must never stand in for the target.
   function score(want, have) {
     const sameRole = want.role === have.role;
-    const compatible = sameRole || (PRESSABLE.has(want.role) && PRESSABLE.has(have.role)) ||
+    const compatible = sameRole || (TOGGLES.has(want.role) && TOGGLES.has(have.role)) || (PRESSABLE.has(want.role) && PRESSABLE.has(have.role)) ||
       (TYPABLE.has(want.role) && TYPABLE.has(have.role));
     if (!compatible) return 0;
     if (destructive(have.name) !== destructive(want.name)) return 0;
@@ -134,10 +160,18 @@
   }
 
   function resolve(want) {
+    if (want.anchor) {
+      const el = candidates().find((c) => role(c) === want.role && anchor(c) === want.anchor);
+      window.__retakeBest = el || null;
+      return { exact: !!el, usable: !!el, margin: 1, score: el ? 1 : 0, now: el ? describe(el) : null, closest: [] };
+    }
     const ranked = candidates().map((el) => ({ el, now: describe(el) }))
       .map((c) => ({ ...c, score: score(want, c.now) }))
       .sort((a, b) => b.score - a.score);
-    const [best, second] = ranked;
+    const best = ranked[0];
+    // A link inside a menu item of the same name is one target, not two.
+    const nested = (c) => c.now.name === best.now.name && (c.el.contains(best.el) || best.el.contains(c.el));
+    const second = ranked.slice(1).find((c) => !nested(c));
     const margin = best ? best.score - (second?.score || 0) : 0;
     const exact = !!best && best.score >= 0.9 && margin >= 0.05;
     const usable = !!best && best.score >= 0.5 && margin >= 0.08;
@@ -160,5 +194,5 @@
     return hit;
   }
 
-  window.__retakeLib = { describe, resolve, target, similarity, score };
+  window.__retakeLib = { describe, describeFrame, anchor, resolve, target, similarity, score };
 })();

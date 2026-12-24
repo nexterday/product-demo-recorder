@@ -44,3 +44,27 @@ test('finds a clickable card without semantics again', () => page(
     assert.equal(result.steps[0].target.name, 'Beta');
     assert.ok((await replay(result, { capture: false })).steps[0].exact);
   }));
+
+test('finds an element again when the page swaps it out', () => page(
+  `<label>City <input name=city></label><script>
+    let swaps = 0;
+    document.addEventListener('mouseover', (e) => { if (e.target.name === 'city' && swaps++ < 2) e.target.replaceWith(e.target.cloneNode()); });
+  </script>`, async (url) => {
+    const target = { role: 'textbox', name: 'City', context: '', field: 'city', at: [0.1, 0.03] };
+    const take = await replay({ url, steps: [{ action: 'fill', value: 'Bern', target }] }, { capture: false });
+    assert.equal(take.steps.length, 1);
+  }));
+
+test('handles styled switches whose input is transparent, across a role change', () => page(
+  '<label><input type=checkbox role=switch name=mode style="opacity:0" onchange="document.title=this.checked"> Edit mode</label>', async (url) => {
+    const target = { role: 'checkbox', name: 'Edit mode', context: '', field: 'mode', type: 'checkbox', at: [0.1, 0.03] };
+    const take = await replay({ url, steps: [{ action: 'click', target }] }, { capture: false });
+    assert.equal(take.steps[0].now.role, 'switch');
+  }));
+
+test('treats a link inside a menu item of the same name as one target', () => page(
+  '<div role=menuitem tabindex=0><a href="#a">Assignment</a></div><div role=menuitem tabindex=0><a href="#b">Quiz</a></div>', async (url) => {
+    const target = { role: 'link', name: 'Assignment', context: 'Old dialog', at: [0.5, 0.5] };
+    const take = await replay({ url, steps: [{ action: 'click', target }] }, { capture: false });
+    assert.equal(take.steps[0].now.role, 'link');
+  }));

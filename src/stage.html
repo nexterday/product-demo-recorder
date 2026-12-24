@@ -1,5 +1,6 @@
 <!doctype html><meta charset="utf-8"><canvas id="c"></canvas>
 <script type="module">
+import { animation } from '/webp.js';
 import { Output, Mp4OutputFormat, BufferTarget, CanvasSource, canEncodeVideo } from '/mediabunny.mjs';
 
 const W = 1920, H = 1080, FPS = 30;
@@ -32,6 +33,11 @@ window.renderVideo = async (plan) => {
   background.addColorStop(0, '#1b2a4e'); background.addColorStop(0.55, '#3d4f8f'); background.addColorStop(1, '#c46b7c');
 
   const cam = { x: vw / 2, y: vh / 2, z: 1 }, cursor = { x: vw * 0.62, y: vh * 0.7 };
+  // The README image gets every third frame at half size.
+  const small = document.createElement('canvas'); small.width = W / 2; small.height = H / 2;
+  const sg = small.getContext('2d'); sg.imageSmoothingQuality = 'high';
+  const loop = animation(small.width, small.height);
+
   let frame = 0, caption = plan.title, captionAlpha = 1;
 
   async function draw(file, { ripple = 0, under = null, blend = 1 } = {}) {
@@ -65,6 +71,10 @@ window.renderVideo = async (plan) => {
     g.fillText(caption, W / 2, (wy + wh + H) / 2, W - 200);
     g.globalAlpha = 1;
     await source.add(frame / FPS, 1 / FPS);
+    if (frame % 3 === 0) {
+      sg.drawImage(canvas, 0, 0, small.width, small.height);
+      await loop.add(small, 3000 / FPS);
+    }
     frame++;
   }
   async function hold(file, seconds) { for (let i = 0; i < seconds * FPS; i++) await draw(file); }
@@ -107,7 +117,7 @@ window.renderVideo = async (plan) => {
   }
   await hold(end, 1.8);
   await output.finalize();
-  return { codec, seconds: +(frame / FPS).toFixed(1), data: await toBase64(output.target.buffer) };
+  return { codec, seconds: +(frame / FPS).toFixed(1), data: await toBase64(output.target.buffer), animation: await toBase64(loop.finish()) };
 };
 
 window.renderStep = async (file, box, viewport) => {

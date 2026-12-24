@@ -13,11 +13,22 @@ export async function launch({ headless = true } = {}) {
   }
 }
 
-export async function open(browser, { listen = false, scale = 1, onStep } = {}) {
+export async function open(browser, { listen = false, scale = 1, onStep, state, look = {} } = {}) {
   const context = await browser.newContext({
-    viewport: VIEWPORT, deviceScaleFactor: scale, locale: 'en-GB', reducedMotion: listen ? null : 'no-preference',
+    viewport: look.viewport || VIEWPORT, deviceScaleFactor: scale, locale: look.locale || 'en-GB', colorScheme: look.theme || 'light', isMobile: !!look.mobile, hasTouch: !!look.mobile, storageState: state, reducedMotion: listen ? null : 'no-preference',
   });
-  if (listen) await context.exposeBinding('__retakeStep', (_source, step) => onStep(step));
+  if (listen) {
+    await context.exposeBinding('__retakeStep', ({ page, frame }, step) => {
+      const tab = context.pages().indexOf(page);
+      if (tab > 0) step.tab = tab;
+      if (frame !== page.mainFrame()) {
+        // Kept in order: the step is reported now, and its frame is described right after.
+        step.frame = {};
+        frame.frameElement().then((el) => el.evaluate((node) => window.__retakeLib.describeFrame(node))).then((d) => Object.assign(step.frame, d)).catch(() => {});
+      }
+      onStep(step);
+    });
+  }
   await context.addInitScript({ content: await source('./page.js') });
   if (listen) await context.addInitScript({ content: await source('./listen.js') });
   const page = await context.newPage();

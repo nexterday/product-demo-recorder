@@ -2,15 +2,42 @@ import { launch, open } from './browser.mjs';
 import { describeStep } from './text.mjs';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const gone = (error) => /not attached|detached|lost focus/i.test(error.message);
 
 export class StepError extends Error {}
 
+// The tab a step happened in, once it has opened.
+async function pageFor(context, step, number, timeout) {
+  for (const start = Date.now(); Date.now() - start < timeout; await sleep(100)) {
+    const page = context.pages()[step.tab || 0];
+    if (page) return page;
+  }
+  throw new StepError(`Step ${number}: the tab it belongs to did not open.`);
+}
+
+// The page itself, or the embedded frame that matches the recorded one.
+async function scopeFor(page, step) {
+  if (!step.frame) return page.mainFrame();
+  let best = null, bestScore = 0;
+  for (const frame of page.frames().slice(1)) {
+    const element = await frame.frameElement().catch(() => null);
+    const now = await element?.evaluate((el) => window.__retakeLib.describeFrame(el)).catch(() => null);
+    if (!now) continue;
+    const score = (now.id && now.id === step.frame.id ? 3 : 0) + (now.name && now.name === step.frame.name ? 3 : 0) +
+      (now.title && now.title === step.frame.title ? 1 : 0) + (now.path && now.path === step.frame.path ? 2 : 0) + (now.index === step.frame.index ? 0.5 : 0);
+    if (score > bestScore) { best = frame; bestScore = score; }
+  }
+  return bestScore >= 1 ? best : null;
+}
+
 async function locate(page, step, number, timeout, accept) {
   const start = Date.now();
-  let result = null, steadySince = 0, steadyKey = '';
+  let result = null, scope = null, steadySince = 0, steadyKey = '';
   while (Date.now() - start < timeout) {
     try {
-      result = await page.evaluate((want) => window.__retakeLib.resolve(want), step.target);
+      scope = await scopeFor(page, step);
+      if (!scope) { await sleep(100); continue; }
+      result = await scope.evaluate((want) => window.__retakeLib.resolve(want), step.target);
     } catch { await sleep(100); continue; } // the page is navigating
     if (result.exact) break;
     result.usable ||= accept && !!result.now && result.score > 0;
@@ -22,27 +49,55 @@ async function locate(page, step, number, timeout, accept) {
   }
   if (!result?.exact && !result?.usable) {
     const near = (result?.closest || []).map((c) => `  - ${c.role} "${c.name}" (${Math.round(c.score * 100)}%)`).join('\n');
-    throw new StepError(`Step ${number}: could not safely find ${step.target.role} "${step.target.name}".` +
-      (near ? `\nClosest on the page:\n${near}` : '\nNothing similar is on the page.') + (near ? `\nIf the first one is right, run again with --accept ${number} --update.` : '\nRecord the flow again or edit this step.'));
+    const error = new StepError(`Step ${number}: could not safely find ${step.target.role} "${step.target.name}".` +
+      (near ? `\nClosest on the page:\n${near}` : '\nNothing similar is on the page.') +
+      '\nShow the new way with "retake repair".' +
+      (near ? ` Or, if the first one above is right, use --accept ${number} --update.` : '') + ` If the step is no longer needed, use --skip ${number} --update.`);
+    error.notFound = true;
+    throw error;
   }
-  const element = (await page.evaluateHandle(() => window.__retakeBest)).asElement();
-  if (!element) throw new StepError(`Step ${number}: the element disappeared before it could be used.`);
+  const element = (await scope.evaluateHandle(() => window.__retakeBest)).asElement();
+  if (!element) throw new Error('Element is not attached');
   return { element, ...result };
 }
 
-export async function replay(flow, { url = flow.url, capture = true, timeout = 8000, accept = [], log = () => {} } = {}) {
+async function perform(page, element, step, options, onType) {
+  if (step.action === 'click') return element.click(options);
+  if (step.action === 'select') return element.selectOption({ label: step.value }, options);
+  if (step.action === 'press') return element.press(step.key, options);
+  if (step.action !== 'fill') throw new StepError(`Unknown action "${step.action}".`);
+  if (step.env) await element.evaluate((el) => { el.style.webkitTextSecurity = 'disc'; });
+  await element.click(options);
+  await element.fill('', options);
+  const value = [...(step.env ? process.env[step.env] : step.value)];
+  const size = Math.max(1, Math.ceil(value.length / 24));
+  for (let i = 0; i < value.length; i += size) {
+    // Typing goes wherever the focus is, so make sure a password cannot land in another field.
+    if (!(await element.evaluate((el) => el.isConnected && el.ownerDocument.activeElement === el))) throw new Error('The field lost focus');
+    await page.keyboard.type(value.slice(i, i + size).join(''));
+    await onType();
+  }
+}
+
+export async function replay(flow, {
+  url = flow.url, capture = true, timeout = 8000, accept = [], skip = [], state, look = {}, language = 'en', headless = true, onBroken, log = () => {},
+} = {}) {
   const missing = flow.steps.filter((s) => s.env && !process.env[s.env]).map((s) => s.env);
   if (missing.length) throw new StepError(`Set these environment variables first: ${[...new Set(missing)].join(', ')}`);
 
-  const browser = await launch();
+  const viewport = look.viewport || flow.viewport;
+  const browser = await launch({ headless });
+  let page, onStep = () => {};
   try {
-    const { page } = await open(browser, { scale: capture ? 2 : 1 });
+    const { page: first, context } = await open(browser, { scale: capture ? 2 : 1, state, look: { ...look, viewport }, listen: !!onBroken, onStep: (step) => onStep(step) });
+    page = first;
     const shoot = async () => {
       if (!capture) return null;
       try { return await page.screenshot({ type: 'jpeg', quality: 92, timeout: 5000 }); } catch { return null; }
     };
-    // Follow the page until two shots match, keeping the frames in between as a transition.
+    // Follow the page until it stops changing, keeping the frames in between as a transition.
     const settle = async () => {
+      if (!capture) await sleep(150); // a click may only now start a page load
       await page.waitForLoadState('load', { timeout }).catch(() => {});
       if (!capture) return [];
       const frames = [], start = Date.now();
@@ -58,42 +113,74 @@ export async function replay(flow, { url = flow.url, capture = true, timeout = 8
 
     await page.goto(url);
     const opening = await settle();
-    const steps = [];
+    const steps = [], repaired = [];
     for (const [index, step] of flow.steps.entries()) {
       const number = index + 1;
-      const { element, exact, score, now } = await locate(page, step, number, timeout, accept.includes(number));
-      await element.scrollIntoViewIfNeeded();
-      const box = await element.boundingBox();
-      const renamed = now.name !== step.target.name;
-      const text = describeStep(step, now);
-      log(`${number}. ${text}` + (exact && !renamed ? '' : `  [found again, ${Math.round(score * 100)}% match, was "${step.target.name}"]`));
-      const before = await shoot();
+      if (skip.includes(number)) { log(`${number}. skipped`); continue; }
+      page = await pageFor(context, step, number, timeout);
       const typing = [];
-      const options = { timeout };
-      try {
-        if (step.action === 'click') await element.click(options);
-        else if (step.action === 'select') await element.selectOption({ label: step.value }, options);
-        else if (step.action === 'press') await element.press(step.key, options);
-        else if (step.action === 'fill') {
-          if (step.env) await element.evaluate((el) => { el.style.webkitTextSecurity = 'disc'; });
-          await element.click(options);
-          await element.fill('', options);
-          const value = [...(step.env ? process.env[step.env] : step.value)];
-          const size = Math.max(1, Math.ceil(value.length / 24));
-          for (let i = 0; i < value.length; i += size) {
-            await page.keyboard.type(value.slice(i, i + size).join(''));
-            typing.push(await shoot());
+      let found, text, renamed, box, before;
+      const act = async (wait) => {
+        for (let attempt = 1; ; attempt++) {
+          try {
+            found = await locate(page, step, number, wait, accept.includes(number));
+            renamed = found.now.name !== step.target.name;
+            text = describeStep(step, found.now, language);
+            if (attempt === 1) log(`${number}. ${text}` + ((found.exact && !renamed) || step.target.anchor ? '' : `  [found again, ${Math.round(found.score * 100)}% match, was "${step.target.name}"]`));
+            await found.element.scrollIntoViewIfNeeded({ timeout });
+            box = await found.element.boundingBox();
+            found.now.anchor = await found.element.evaluate((el) => window.__retakeLib.anchor(el));
+            before = await shoot();
+            await perform(page, found.element, step, { timeout }, async () => typing.push(await shoot()));
+            return;
+          } catch (error) {
+            // Frameworks may swap an element while it is being used. The action did not happen, so find it again.
+            if (gone(error) && attempt < 4) { typing.length = 0; continue; }
+            if (error instanceof StepError) throw error;
+            throw new StepError(`Step ${number}: "${text || describeStep(step)}" failed. ${error.message.split('\n')[0]}`);
           }
-        } else throw new StepError(`Step ${number}: unknown action "${step.action}".`);
+        }
+      };
+      try {
+        await act(timeout);
       } catch (error) {
-        if (error instanceof StepError) throw error;
-        throw new StepError(`Step ${number}: "${text}" failed. ${error.message.split('\n')[0]}`);
+        if (!onBroken || !error.notFound) throw error;
+        const shown = [];
+        onStep = (s) => shown.push(s);
+        await onBroken({ page, number, step, message: error.message });
+        page = await pageFor(context, step, number, timeout);
+        await settle();
+        onStep = () => {};
+        // If the person did not do the recorded step themselves and it can be done now, theirs lead up to it.
+        const done = await page.evaluate(([want, all]) => all.some((s) => s.action === want.action && window.__retakeLib.score(want.target, s.target) >= 0.5), [step, shown]);
+        let keep = false;
+        if (!done && shown.length) {
+          try { await act(2500); keep = true; } catch (again) { if (!again.notFound) throw again; }
+        }
+        repaired.push({ number, steps: shown, keep });
+        if (!keep) continue;
       }
+      const { exact, score, now } = found;
       const after = await settle();
       steps.push({ number, action: step.action, text, box, before, typing: typing.filter(Boolean), after, exact, renamed, score, was: step.target, now });
     }
-    return { title: flow.title, viewport: flow.viewport, opening, steps };
+    return { state: await context.storageState(), title: flow.titles?.[language] || flow.title, language, viewport, opening, steps, repaired };
+  } catch (error) {
+    if (error instanceof StepError) error.screenshot = await page?.screenshot().catch(() => null);
+    throw error;
   } finally {
     await browser.close();
   }
+}
+
+// Replaces repaired steps in a flow with the ones a person has just shown.
+export function applyRepairs(flow, repaired) {
+  const byNumber = new Map(repaired.map((r) => [r.number, r]));
+  return {
+    ...flow,
+    steps: flow.steps.flatMap((step, index) => {
+      const repair = byNumber.get(index + 1);
+      return repair ? [...repair.steps, ...(repair.keep ? [step] : [])] : [step];
+    }),
+  };
 }

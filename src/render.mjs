@@ -37,6 +37,7 @@ export async function render(take, out, { video = true } = {}) {
     await page.route('https://stage.invalid/**', async (route) => {
       const path = new URL(route.request().url()).pathname;
       if (path === '/') return route.fulfill({ contentType: 'text/html', body: await readFile(new URL('./stage.html', import.meta.url)) });
+      if (path === '/webp.js') return route.fulfill({ contentType: 'text/javascript', body: await readFile(new URL('./webp.js', import.meta.url)) });
       if (path === '/mediabunny.mjs') return route.fulfill({ contentType: 'text/javascript', body: await readFile(BUNDLE) });
       const shot = shots.get(path.replace('/shots/', ''));
       return shot ? route.fulfill({ contentType: 'image/jpeg', body: shot }) : route.fulfill({ status: 404, body: '' });
@@ -52,7 +53,7 @@ export async function render(take, out, { video = true } = {}) {
       hashes.push(hash(shots.get(id)));
     };
     const lines = [`# ${escape(take.title)}`, ''];
-    if (video) lines.push('[Watch the video](demo.mp4)', '');
+    if (video) lines.push(`![${escape(take.title)}](demo.webp)`, '', '[Watch the video](demo.mp4)', '');
     for (const [i, step] of take.steps.entries()) {
       // For typing, show the field with its text in place.
       const typed = plan.steps[i].typing.at(-1);
@@ -67,8 +68,9 @@ export async function render(take, out, { video = true } = {}) {
 
     let clip = null;
     if (video) {
-      const { data, ...info } = await page.evaluate((p) => window.renderVideo(p), plan);
+      const { data, animation, ...info } = await page.evaluate((p) => window.renderVideo(p), plan);
       await writeFile(join(temp, 'demo.mp4'), Buffer.from(data, 'base64'));
+      await writeFile(join(temp, 'demo.webp'), Buffer.from(animation, 'base64'));
       clip = info;
     }
     const report = {
