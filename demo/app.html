@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Lumen projects</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",sans-serif;color:#1d2433;background:#f5f6fa;display:flex;min-height:100vh}
+nav{width:210px;background:#fff;border-right:1px solid #e3e6ef;padding:22px 14px}nav b{font-size:18px;display:block;margin:0 10px 22px}
+nav a{display:block;padding:9px 10px;border-radius:8px;color:#515b70;text-decoration:none}nav a.on{background:#e9edff;color:#2f4bd8;font-weight:600}
+main{flex:1;padding:30px 38px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}h1{font-size:25px;margin:0}
+button{font:inherit;font-weight:600;border:1px solid #d5d9e6;background:#fff;border-radius:8px;padding:9px 15px;cursor:pointer}.primary{background:#2f4bd8;color:#fff;border-color:#2f4bd8}
+.list{display:grid;gap:10px;padding:0;margin:0;list-style:none}li{background:#fff;border:1px solid #e3e6ef;border-radius:11px;padding:15px 18px;display:flex;align-items:center;gap:10px}li span{flex:1;font-weight:600}li em{font-style:normal;color:#68738a}
+.shade{position:fixed;inset:0;background:rgba(20,26,45,.42);display:none;place-items:center}.shade.open{display:grid;animation:in .22s}
+@keyframes in{from{opacity:0}}form{background:#fff;border-radius:14px;padding:26px;width:430px;box-shadow:0 24px 60px rgba(10,16,40,.3)}
+form h2{margin:0 0 16px;font-size:20px}label{display:block;font-weight:600;margin:0 0 14px}input,select{font:inherit;width:100%;margin-top:5px;padding:9px 11px;border:1px solid #cbd1e0;border-radius:8px;background:#fff}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}.toast{position:fixed;bottom:26px;right:26px;background:#167a4a;color:#fff;border-radius:9px;padding:12px 18px;font-weight:600;display:none}
+.v2{background:#f8f5f0}.v2 nav{order:2;border:0;border-left:1px solid #e8e0d4}.v2 .primary{background:#0f766e;border-color:#0f766e;border-radius:99px}.v2 nav a.on{background:#dcf3ef;color:#0f766e}.v2 .list{grid-template-columns:1fr 1fr}
+</style>
+<body><nav aria-label="Main"><b>Lumen</b><a class="on" href="?">Projects</a><a href="?people">People</a><a href="?settings">Settings</a></nav>
+<main><header><h1>Projects</h1><div id="actions"></div></header><ul class="list"></ul></main>
+<div class="shade"><form><h2></h2><label><span id="n"></span><input name="title" autocomplete="off"></label>
+<label><span>Team</span><select name="team"><option>Design</option><option>Engineering</option><option>Marketing</option></select></label>
+<div class="row"><button type="button" id="cancel">Cancel</button><button class="primary" id="save"></button></div></form></div><div class="toast" role="status"></div>
+<script>
+const v = Number('{{VERSION}}'), $ = (s) => document.querySelector(s);
+const t = v === 1 ? { open: 'New project', name: 'Project name', save: 'Save' } : { open: 'Create project', name: 'Name of project', save: 'Create project' };
+if (v > 1) document.body.className = 'v2';
+$('#actions').innerHTML = v === 1 ? '<button class="primary" id="new-project">New project</button>'
+  : v === 2 ? '<button>Delete projects</button> <button class="primary" data-open>Create project</button>' : '<button>Delete projects</button> <button>Export list</button>';
+$('form h2').textContent = t.open; $('#n').textContent = t.name; $('#save').textContent = t.save;
+if (v > 1) $('#save').removeAttribute('id');
+const add = (name, team) => { const li = document.createElement('li'); li.innerHTML = '<span></span><em></em><button>Archive</button>'; li.children[0].textContent = name; li.children[1].textContent = team; $('.list').prepend(li); };
+[['Annual report', 'Marketing'], ['Mobile app', 'Engineering'], ['Brand refresh', 'Design']].forEach((p) => add(...p));
+$('#new-project, [data-open]')?.addEventListener('click', () => setTimeout(() => $('.shade').classList.add('open'), 150));
+$('#cancel').onclick = () => $('.shade').classList.remove('open');
+$('form').onsubmit = (e) => { e.preventDefault(); add($('[name=title]').value, $('[name=team]').value); $('.shade').classList.remove('open'); $('.toast').textContent = 'Project created'; $('.toast').style.display = 'block'; };
+document.querySelector('.list').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') { e.target.closest('li').style.opacity = .4; e.target.textContent = 'Archived'; } });
+</script></body></html>

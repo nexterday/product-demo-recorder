@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "Create a project",
+  "url": "http://127.0.0.1:4171/",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "steps": [
+    {
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "New project",
+        "context": "Projects",
+        "testid": null,
+        "id": "new-project",
+        "field": null,
+        "href": null,
+        "type": null,
+        "at": [
+          0.925,
+          0.064
+        ]
+      }
+    },
+    {
+      "action": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "Project name",
+        "context": "New project",
+        "testid": null,
+        "id": null,
+        "field": "title",
+        "href": null,
+        "type": null,
+        "at": [
+          0.5,
+          0.456
+        ]
+      },
+      "value": "Spring launch"
+    },
+    {
+      "action": "select",
+      "target": {
+        "role": "combobox",
+        "name": "Team",
+        "context": "New project",
+        "testid": null,
+        "id": null,
+        "field": "team",
+        "href": null,
+        "type": null,
+        "at": [
+          0.5,
+          0.558
+        ]
+      },
+      "value": "Engineering"
+    },
+    {
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "Save",
+        "context": "New project",
+        "testid": null,
+        "id": "save",
+        "field": null,
+        "href": null,
+        "type": null,
+        "at": [
+          0.621,
+          0.633
+        ]
+      }
+    }
+  ]
+}
