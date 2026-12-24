@@ -1,3 +1,6 @@
+# Copyright 2026 Nexterday
+# SPDX-License-Identifier: Apache-2.0
+
 name: Release
 on:
   push:
@@ -19,4 +22,4 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" --prerelease --title "$GITHUB_REF_NAME" --notes "See [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md)."
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: npm publish --access public --ignore-scripts
+      - run: npm view "product-demo-recorder@${GITHUB_REF_NAME#v}" version || npm publish --access public --ignore-scripts

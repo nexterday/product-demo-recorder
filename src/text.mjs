@@ -1,3 +1,6 @@
+// Copyright 2026 Nexterday
+// SPDX-License-Identifier: Apache-2.0
+
 // Sentences for each step, used in captions and guides.
 const SENTENCES = {
   en: { quote: ['"', '"'], click: 'Click {n}', open: 'Open {n}', tick: 'Tick {n}', type: 'Type {v} in {n}', fill: 'Fill in {n}', secret: 'Enter {n}', select: 'Choose {v} in {n}', press: 'Press {k}', result: 'Result', step: 'Step', video: 'Watch the video' },

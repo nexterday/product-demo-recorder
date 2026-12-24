@@ -1,3 +1,6 @@
+// Copyright 2026 Nexterday
+// SPDX-License-Identifier: Apache-2.0
+
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';

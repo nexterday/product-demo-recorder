@@ -14,7 +14,10 @@
     "visual changelog"
   ],
   "license": "Apache-2.0",
-  "author": "Nexterday",
+  "author": {
+    "name": "Nexterday",
+    "url": "https://github.com/nexterday"
+  },
   "homepage": "https://github.com/nexterday/product-demo-recorder#readme",
   "repository": {
     "type": "git",
@@ -29,7 +32,8 @@
   "files": [
     "src",
     "docs",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=20"

@@ -1,3 +1,6 @@
+// Copyright 2026 Nexterday
+// SPDX-License-Identifier: Apache-2.0
+
 // Demo app in three versions: 1 original, 2 redesigned, 3 with the main button removed.
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';

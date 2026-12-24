@@ -1,3 +1,6 @@
+# Copyright 2026 Nexterday
+# SPDX-License-Identifier: Apache-2.0
+
 name: Product Demo Recorder
 description: Make product demo videos, guides and documentation screenshots from a recorded flow.
 author: Nexterday

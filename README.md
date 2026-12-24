@@ -2,7 +2,7 @@
 
 Product demo videos and documentation screenshots that stay up to date. Click through your web app once. When the interface changes, one command makes the video, the step-by-step guide and every screenshot again.
 
-![Creating a project in a sample app, recorded with Product Demo Recorder](docs/images/demo.webp)
+![Creating a project in a sample app, recorded with Product Demo Recorder](https://raw.githubusercontent.com/nexterday/product-demo-recorder/main/docs/images/demo.webp)
 
 - **Four results from one recording:** an MP4 video, an animated image for your README, a Markdown guide with marked screenshots, and an interactive demo in a single HTML file.
 - **Survives redesigns:** buttons are recognised by what they are, not by a CSS selector. If a step can't be found safely, Product Demo Recorder stops instead of clicking something else.
@@ -17,13 +17,10 @@ Product Demo Recorder is at an early stage. The flow format may still change bef
 You need Node.js 20 or later and Google Chrome.
 
 ```bash
-git clone https://github.com/nexterday/product-demo-recorder.git
-cd product-demo-recorder
-npm install
-npm link
+npm install -g product-demo-recorder
 ```
 
-Record a flow. Chrome opens; click through your app and close the window when you are done.
+Record a flow. Chrome opens; click through your app and press the red Stop button when you are done.
 
 ```bash
 demo-recorder record http://localhost:3000 -o create-project.flow.json

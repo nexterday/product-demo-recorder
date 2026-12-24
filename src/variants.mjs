@@ -1,3 +1,6 @@
+// Copyright 2026 Nexterday
+// SPDX-License-Identifier: Apache-2.0
+
 import { StepError } from './replay.mjs';
 
 const DEVICES = { desktop: {}, mobile: { viewport: { width: 390, height: 844 }, mobile: true }, tablet: { viewport: { width: 820, height: 1180 }, mobile: true } };

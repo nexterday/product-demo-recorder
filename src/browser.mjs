@@ -1,3 +1,6 @@
+// Copyright 2026 Nexterday
+// SPDX-License-Identifier: Apache-2.0
+
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
@@ -13,7 +16,7 @@ export async function launch({ headless = true } = {}) {
   }
 }
 
-export async function open(browser, { listen = false, scale = 1, onStep, state, look = {} } = {}) {
+export async function open(browser, { listen = false, scale = 1, onStep, onStop, state, look = {} } = {}) {
   const context = await browser.newContext({
     viewport: look.viewport || VIEWPORT, deviceScaleFactor: scale, locale: look.locale || 'en-GB', colorScheme: look.theme || 'light', isMobile: !!look.mobile, hasTouch: !!look.mobile, storageState: state, reducedMotion: listen ? null : 'no-preference',
   });
@@ -26,6 +29,7 @@ export async function open(browser, { listen = false, scale = 1, onStep, state, 
       return onStep(step);
     });
   }
+  if (onStop) await context.exposeBinding('__demoRecorderStop', () => onStop());
   await context.addInitScript({ content: await source('./page.js') });
   if (listen) await context.addInitScript({ content: await source('./listen.js') });
   const page = await context.newPage();

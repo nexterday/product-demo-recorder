@@ -5,6 +5,9 @@
 The repository has a small app in three versions: the original, a redesign, and one with the main button removed.
 
 ```bash
+git clone https://github.com/nexterday/product-demo-recorder.git
+cd product-demo-recorder
+npm install
 npm run demo
 ```
 
@@ -32,7 +35,8 @@ demo-recorder render my.flow.json -o out/v2 --url http://127.0.0.1:4172/ --accep
 
 ## Recording tips
 
-- Use the Chrome window with the red "Recording" badge. The badge confirms each step and never appears in the video.
+- Use the Chrome window with the red Stop button. It confirms each step, and the button never appears in the video.
+- Press Stop when you are done. This saves your clicks; `render` then makes the video. Closing the window or pressing Ctrl+C in the terminal works too.
 - Wait for each page to finish before the next click.
 - Keep a flow to one task and about ten steps. Short videos are watched to the end.
 - Set the title with `--title "Create a project"`. It appears in the video and the guide.

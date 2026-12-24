@@ -1,3 +1,6 @@
+// Copyright 2026 Nexterday
+// SPDX-License-Identifier: Apache-2.0
+
 // Joins still WebP images from a canvas into one animated WebP.
 const text = (s) => [...s].map((c) => c.charCodeAt(0));
 const number = (value, bytes) => Array.from({ length: bytes }, (_, i) => (value >>> (8 * i)) & 255);

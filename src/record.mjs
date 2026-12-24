@@ -1,3 +1,6 @@
+// Copyright 2026 Nexterday
+// SPDX-License-Identifier: Apache-2.0
+
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { launch, open, VIEWPORT } from './browser.mjs';
@@ -13,12 +16,14 @@ export async function record(url, { headless = false, title, state, log = () => 
     log(`${steps.length}. ${describeStep(steps.at(-1))}`);
     return steps.length;
   };
-  const { page } = await open(browser, { listen: true, onStep, state });
+  let onStop;
+  const stopped = new Promise((done) => { onStop = done; });
+  const { page } = await open(browser, { listen: true, onStep, onStop: () => onStop(), state });
   await page.goto(url);
   await page.bringToFront();
   const pageTitle = title || (await page.title()) || 'Demo';
   return {
-    page, browser,
+    page, browser, stopped,
     async finish() {
       if (browser.isConnected()) await browser.close();
       return { version: 1, title: pageTitle, url, viewport: VIEWPORT, steps };
