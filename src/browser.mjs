@@ -23,7 +23,7 @@ export async function open(browser, { listen = false, scale = 1, onStep, state, 
       if (tab > 0) step.tab = tab;
       // Frames from another site cannot describe themselves.
       if (frame !== page.mainFrame() && !step.frame) step.frame = { id: null, name: frame.name() || null, title: null, path: new URL(frame.url(), 'http://x').pathname, index: page.frames().indexOf(frame) - 1 };
-      onStep(step);
+      return onStep(step);
     });
   }
   await context.addInitScript({ content: await source('./page.js') });

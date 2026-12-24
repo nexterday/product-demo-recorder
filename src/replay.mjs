@@ -159,7 +159,7 @@ export async function replay(flow, {
       } catch (error) {
         if (!onBroken || !error.notFound) throw error;
         const shown = [];
-        onStep = (s) => shown.push(s);
+        onStep = (s) => addStep(shown, s);
         await onBroken({ page, number, step, message: error.message });
         page = await pageFor(context, step, number, timeout);
         await settle();
@@ -184,6 +184,18 @@ export async function replay(flow, {
   } finally {
     await browser.close();
   }
+}
+
+// Adds a step a person has just made and returns how many there are.
+export function addStep(steps, { secret, ...step }) {
+  const last = steps.at(-1);
+  // Typing again in the same field replaces the earlier text.
+  if (step.action === 'fill' && last?.action === 'fill' && JSON.stringify([last.target, last.tab]) === JSON.stringify([step.target, step.tab])) steps.pop();
+  if (secret) {
+    step.env = 'DEMO_' + (step.target.field || step.target.name || 'SECRET').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+    delete step.value;
+  }
+  return steps.push(step);
 }
 
 // Replaces repaired steps in a flow with the ones a person has just shown.

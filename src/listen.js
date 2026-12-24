@@ -3,22 +3,50 @@
   if (window.__demoRecorderListening) return;
   window.__demoRecorderListening = true;
   const lib = () => window.__demoRecorderLib;
+  // Shows which window is recording. It cannot be clicked and is never part of a video.
+  let badge = null;
+  function show(text) {
+    if (window.top !== window || !document.documentElement) return;
+    if (!badge?.host.isConnected) {
+      const host = document.createElement('demo-recorder-badge');
+      Object.assign(host.style, { all: 'initial', position: 'fixed', left: '50%', bottom: '18px', transform: 'translateX(-50%)', zIndex: '2147483647', pointerEvents: 'none' });
+      host.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('div');
+      Object.assign(label.style, { font: '600 14px system-ui, sans-serif', color: '#fff', background: '#c62a2f', borderRadius: '99px', padding: '9px 16px', boxShadow: '0 4px 16px rgba(0,0,0,.35)' });
+      host.attachShadow({ mode: 'closed' }).append(label);
+      document.documentElement.append(host);
+      badge = { host, label };
+    }
+    badge.label.textContent = text;
+  }
+  const start = () => show('Recording');
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start); else start();
+
   const send = (step) => {
     try { if (window.frameElement) step.frame = lib().describeFrame(window.frameElement); } catch { /* another site's frame */ }
-    return window.__demoRecorderStep(step);
+    return window.__demoRecorderStep(step).then((count) => { if (count) show(`Step ${count} recorded`); }).catch(() => {});
   };
   const TEXT = 'input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]):not([type=file]),textarea,[contenteditable=true],[contenteditable=""]';
 
   let pending = null; // text field with unreported typing
   let implicitSubmit = false;
+  let timer;
 
-  function flush() {
+  // Reports typing so far. A later report for the same field replaces this one.
+  function report() {
     if (!pending) return;
-    const { el, target } = pending;
-    pending = null;
+    const { el, target } = pending, value = el.value ?? el.innerText.trim();
+    if (value === pending.sent) return;
+    pending.sent = value;
     const secret = el.type === 'password' || /cc-|one-time-code|password/.test(el.autocomplete || '') ||
       /pass(word|phrase|code)|secret|token|api.?key|credit.?card|cvc|\bpin\b|\botp\b|passwort|kennwort|mot de passe|contraseña/i.test([target.name, target.field, target.id].join(' '));
-    send({ action: 'fill', target, secret, value: secret ? null : el.value ?? el.innerText.trim() });
+    send({ action: 'fill', target, secret, value: secret ? null : value });
+  }
+
+  function flush() {
+    clearTimeout(timer);
+    report();
+    pending = null;
   }
 
   addEventListener('input', (e) => {
@@ -27,6 +55,8 @@
       flush();
       pending = { el: e.target, target: lib().describe(e.target) };
     }
+    clearTimeout(timer);
+    timer = setTimeout(report, 500);
   }, true);
   addEventListener('change', (e) => {
     if (!e.isTrusted) return;

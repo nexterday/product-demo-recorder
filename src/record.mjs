@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { launch, open, VIEWPORT } from './browser.mjs';
-import { checkFlow } from './replay.mjs';
+import { addStep, checkFlow } from './replay.mjs';
 import { describeStep } from './text.mjs';
 
 export async function record(url, { headless = false, title, state, log = () => {} } = {}) {
@@ -9,17 +9,13 @@ export async function record(url, { headless = false, title, state, log = () => 
   const steps = [];
   const browser = await launch({ headless });
   const onStep = (step) => {
-    const last = steps.at(-1);
-    // Typing again in the same field replaces the earlier text.
-    if (step.action === 'fill' && last?.action === 'fill' && JSON.stringify(last.target) === JSON.stringify(step.target)) steps.pop();
-    if (step.secret) step.env = 'DEMO_' + (step.target.field || step.target.name || 'SECRET').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
-    delete step.secret;
-    if (step.env) delete step.value;
-    steps.push(step);
-    log(`${steps.length}. ${describeStep(step)}`);
+    addStep(steps, step);
+    log(`${steps.length}. ${describeStep(steps.at(-1))}`);
+    return steps.length;
   };
   const { page } = await open(browser, { listen: true, onStep, state });
   await page.goto(url);
+  await page.bringToFront();
   const pageTitle = title || (await page.title()) || 'Demo';
   return {
     page, browser,

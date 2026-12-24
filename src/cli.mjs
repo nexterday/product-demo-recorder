@@ -72,14 +72,14 @@ async function main() {
     const out = resolve(values.out || 'demo.flow.json');
     if (await stat(out).catch(() => null)) throw new StepError(`${out} already exists. Choose another name with -o.`);
     const session = await record(input, { title: values.title, state: await prepare({ ...setup, url: input }), log });
-    log('Recording. Click through your app, then close the Chrome window (or press Ctrl+C here).');
+    log('Recording. Click through your app in the Chrome window with the red "Recording" badge.\nEach step appears here. Close that window when you are done (or press Ctrl+C here).');
     await new Promise((done) => {
       process.once('SIGINT', done);
       session.page.once('close', done);
       session.browser.once('disconnected', done);
     });
     const flow = await session.finish();
-    if (!flow.steps.length) throw new StepError('Nothing was recorded.');
+    if (!flow.steps.length) throw new StepError('Nothing was recorded. Use the Chrome window with the red "Recording" badge; it confirms every step.');
     await saveFlow(out, flow);
     return log(`Saved ${flow.steps.length} steps to ${out}`);
   }
