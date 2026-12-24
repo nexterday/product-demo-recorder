@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { launch, open } from './browser.mjs';
 import { replay, StepError } from './replay.mjs';
 
@@ -9,6 +9,14 @@ export function startUrl(flowUrl, override) {
   if (!override) return flowUrl;
   const next = new URL(override), old = new URL(flowUrl);
   return next.pathname === '/' && !next.search ? new URL(old.pathname + old.search + old.hash, next.origin).href : next.href;
+}
+
+// Sessions and failure pictures are private, so the folder keeps itself out of git.
+export async function privateFile(file, data) {
+  await mkdir(dirname(file), { recursive: true });
+  if (basename(dirname(file)) === '.retake') await writeFile(join(dirname(file), '.gitignore'), '*\n');
+  await writeFile(file, data, { mode: 0o600 });
+  await chmod(file, 0o600);
 }
 
 // Lets a person sign in by hand and keeps the resulting cookies.
@@ -26,9 +34,7 @@ export async function saveSession(url, file, { headless = false, ready } = {}) {
     clearInterval(timer);
     await grab();
     if (!state?.cookies.length && !state?.origins.length) throw new StepError('No session was found to save.');
-    await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, JSON.stringify(state), { mode: 0o600 });
-    await chmod(file, 0o600);
+    await privateFile(file, JSON.stringify(state));
   } finally {
     clearInterval(timer);
     await browser.close();

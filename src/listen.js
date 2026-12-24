@@ -3,7 +3,10 @@
   if (window.__retakeListening) return;
   window.__retakeListening = true;
   const lib = () => window.__retakeLib;
-  const send = (step) => window.__retakeStep(step);
+  const send = (step) => {
+    try { if (window.frameElement) step.frame = lib().describeFrame(window.frameElement); } catch { /* another site's frame */ }
+    return window.__retakeStep(step);
+  };
   const TEXT = 'input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]):not([type=file]),textarea,[contenteditable=true],[contenteditable=""]';
 
   let pending = null; // text field with unreported typing
@@ -13,7 +16,8 @@
     if (!pending) return;
     const { el, target } = pending;
     pending = null;
-    const secret = el.type === 'password' || /cc-|one-time-code/.test(el.autocomplete || '');
+    const secret = el.type === 'password' || /cc-|one-time-code|password/.test(el.autocomplete || '') ||
+      /pass(word|phrase|code)|secret|token|api.?key|credit.?card|cvc|\bpin\b|\botp\b|passwort|kennwort|mot de passe|contraseña/i.test([target.name, target.field, target.id].join(' '));
     send({ action: 'fill', target, secret, value: secret ? null : el.value ?? el.innerText.trim() });
   }
 

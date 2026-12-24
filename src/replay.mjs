@@ -6,6 +6,15 @@ const gone = (error) => /not attached|detached|lost focus/i.test(error.message);
 
 export class StepError extends Error {}
 
+// Flow files may come from someone else. They must not reach local files or unrelated secrets.
+export function checkFlow(flow, url = flow.url) {
+  if (!Array.isArray(flow.steps) || !URL.canParse(url)) throw new StepError('This is not a flow file.');
+  if (!/^https?:$/.test(new URL(url).protocol)) throw new StepError(`Only http and https addresses can be opened, not ${url}.`);
+  for (const step of flow.steps) {
+    if (step.env && !/^RETAKE_[A-Z0-9_]+$/.test(step.env)) throw new StepError(`The flow asks for the environment variable ${step.env}. Only names starting with RETAKE_ are allowed.`);
+  }
+}
+
 // The tab a step happened in, once it has opened.
 async function pageFor(context, step, number, timeout) {
   for (const start = Date.now(); Date.now() - start < timeout; await sleep(100)) {
@@ -63,7 +72,7 @@ async function locate(page, step, number, timeout, accept) {
 
 async function perform(page, element, step, options, onType) {
   if (step.action === 'click') return element.click(options);
-  if (step.action === 'select') return element.selectOption({ label: step.value }, options);
+  if (step.action === 'select') return element.selectOption(step.option >= 0 ? { index: step.option } : { label: step.value }, options);
   if (step.action === 'press') return element.press(step.key, options);
   if (step.action !== 'fill') throw new StepError(`Unknown action "${step.action}".`);
   if (step.env) await element.evaluate((el) => { el.style.webkitTextSecurity = 'disc'; });
@@ -82,6 +91,7 @@ async function perform(page, element, step, options, onType) {
 export async function replay(flow, {
   url = flow.url, capture = true, timeout = 8000, accept = [], skip = [], state, look = {}, language = 'en', headless = true, onBroken, log = () => {},
 } = {}) {
+  checkFlow(flow, url);
   const missing = flow.steps.filter((s) => s.env && !process.env[s.env]).map((s) => s.env);
   if (missing.length) throw new StepError(`Set these environment variables first: ${[...new Set(missing)].join(', ')}`);
 
@@ -114,16 +124,18 @@ export async function replay(flow, {
     await page.goto(url);
     const opening = await settle();
     const steps = [], repaired = [];
-    for (const [index, step] of flow.steps.entries()) {
+    for (const [index, recorded] of flow.steps.entries()) {
       const number = index + 1;
+      const step = { ...recorded, value: recorded.values?.[language] ?? recorded.value };
       if (skip.includes(number)) { log(`${number}. skipped`); continue; }
       page = await pageFor(context, step, number, timeout);
       const typing = [];
-      let found, text, renamed, box, before;
+      let found, text, renamed, box, before, option;
       const act = async (wait) => {
         for (let attempt = 1; ; attempt++) {
           try {
             found = await locate(page, step, number, wait, accept.includes(number));
+            if (step.option >= 0) step.shown = await found.element.evaluate((el, i) => el.options[i]?.label, step.option);
             renamed = found.now.name !== step.target.name;
             text = describeStep(step, found.now, language);
             if (attempt === 1) log(`${number}. ${text}` + ((found.exact && !renamed) || step.target.anchor ? '' : `  [found again, ${Math.round(found.score * 100)}% match, was "${step.target.name}"]`));
@@ -132,6 +144,7 @@ export async function replay(flow, {
             found.now.anchor = await found.element.evaluate((el) => window.__retakeLib.anchor(el));
             before = await shoot();
             await perform(page, found.element, step, { timeout }, async () => typing.push(await shoot()));
+            if (step.action === 'select') option = await found.element.evaluate((el) => el.selectedIndex).catch(() => undefined);
             return;
           } catch (error) {
             // Frameworks may swap an element while it is being used. The action did not happen, so find it again.
@@ -162,7 +175,7 @@ export async function replay(flow, {
       }
       const { exact, score, now } = found;
       const after = await settle();
-      steps.push({ number, action: step.action, text, box, before, typing: typing.filter(Boolean), after, exact, renamed, score, was: step.target, now });
+      steps.push({ number, action: step.action, text, box, before, typing: typing.filter(Boolean), after, exact, renamed, score, option, was: step.target, now });
     }
     return { state: await context.storageState(), title: flow.titles?.[language] || flow.title, language, viewport, opening, steps, repaired };
   } catch (error) {

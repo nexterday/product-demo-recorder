@@ -21,11 +21,8 @@ export async function open(browser, { listen = false, scale = 1, onStep, state, 
     await context.exposeBinding('__retakeStep', ({ page, frame }, step) => {
       const tab = context.pages().indexOf(page);
       if (tab > 0) step.tab = tab;
-      if (frame !== page.mainFrame()) {
-        // Kept in order: the step is reported now, and its frame is described right after.
-        step.frame = {};
-        frame.frameElement().then((el) => el.evaluate((node) => window.__retakeLib.describeFrame(node))).then((d) => Object.assign(step.frame, d)).catch(() => {});
-      }
+      // Frames from another site cannot describe themselves.
+      if (frame !== page.mainFrame() && !step.frame) step.frame = { id: null, name: frame.name() || null, title: null, path: new URL(frame.url(), 'http://x').pathname, index: page.frames().indexOf(frame) - 1 };
       onStep(step);
     });
   }

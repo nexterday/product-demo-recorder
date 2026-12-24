@@ -1,49 +1,99 @@
 # Retake
 
-Record a web app once. Get a demo video and a step-by-step guide, and make both again whenever the interface changes.
+Product demo videos and documentation screenshots that stay up to date. Click through your web app once. When the interface changes, one command makes the video, the step-by-step guide and every screenshot again.
 
-This is an early prototype. It needs Node 20 or later and Google Chrome. Everything runs on your computer.
+![Creating a project in a sample app, recorded with Retake](docs/images/demo.webp)
 
-## Try it
+- **Four results from one recording:** an MP4 video, an animated image for your README, a Markdown guide with marked screenshots, and an interactive demo in a single HTML file.
+- **Survives redesigns:** buttons are recognised by what they are, not by a CSS selector. If a step can't be found safely, Retake stops instead of clicking something else.
+- **Repairs only what broke:** show the new way for one step and keep the rest of the recording.
+- **Languages, dark mode and phones:** make every version from the same recording.
+- **Runs on your computer:** no account, no upload, no tracking, no ffmpeg.
+
+Retake is at an early stage. The flow format may still change before 1.0.
+
+## Quick start
+
+You need Node.js 20 or later and Google Chrome.
 
 ```bash
+git clone https://github.com/nexterday/retake.git
+cd retake
 npm install
-npm run demo
+npm link
 ```
 
-The demo app now runs in three versions: 4171 (original), 4172 (redesigned) and 4173 (main button removed). In a second terminal:
+Record a flow. Chrome opens; click through your app and close the window when you are done.
 
 ```bash
-node src/cli.mjs record http://127.0.0.1:4171/ -o my.flow.json
-node src/cli.mjs render my.flow.json
-node src/cli.mjs render my.flow.json --url http://127.0.0.1:4172/
+retake record http://localhost:3000 -o create-project.flow.json
 ```
 
-The output is `demo.mp4`, `guide.md`, annotated images and `report.json`.
-
-## How a step is found again
-
-Each step stores the role, name, surroundings, identifiers and position of its element. On replay, every element on the page is compared with that description.
-
-- A clear match is used.
-- A likely match is used and reported. `--update` saves it.
-- Anything less stops the run, and the earlier output stays as it was. `--accept <step>` confirms the closest match.
-- A harmless button is never replaced by one that deletes, resets or cancels something. This check knows English words only.
-
-`retake check` does the same without writing output. It exits with 1 if elements changed and 2 if a step is broken.
-
-## Before you record
-
-- A replay really clicks. Use a test environment with data you can reset.
-- Password fields are never saved. Set the environment variable named in the flow file before replaying.
-- Other typed text is saved in the flow file and shown in the video.
-
-## Not supported yet
-
-Sessions that need an existing login, frames, shadow DOM, new tabs, file uploads, drag and drop, hover menus, rich text editors, and resetting data between runs. Dropdown lists are not shown open in the video.
-
-## Tests
+Make the video, guide and demo:
 
 ```bash
-npm test
+retake render create-project.flow.json
 ```
+
+After the next change to your interface, run the second command again.
+
+## What you get
+
+| File | Use it for |
+| --- | --- |
+| `demo.mp4` | Website, release notes, social media |
+| `demo.webp` | README files and documentation pages |
+| `demo.html` | An interactive product demo people can click through, also inside an `iframe` |
+| `guide.md` and `images/` | Help pages and user manuals |
+| `report.json` | Your own scripts |
+
+## When the interface changes
+
+Retake compares every element on the page with the one you recorded: its role, name, surroundings, field name and position.
+
+| What changed | What Retake does |
+| --- | --- |
+| Moved, restyled, or reworded slightly | Finds it and tells you |
+| Reworded completely | Stops and names the closest match. Confirm it with `--accept` |
+| Replaced by other steps | `retake repair` opens the app at that point so you can show the new way |
+| Removed | Leave it out with `--skip` |
+
+As a test, 20 steps recorded on Moodle 4.5 were replayed on Moodle 5.3, which has a redesigned interface. 17 were found without help, two needed a repair and one no longer existed. The [matching page](docs/matching.md) has the details and the limits.
+
+## Languages, themes and devices
+
+```bash
+retake render create-project.flow.json --locale en,de,fr --theme light,dark --device desktop,mobile
+```
+
+This makes twelve sets of files. Captions and guides are written in English, German, French, Spanish and Italian.
+
+## See what changed between two versions
+
+```bash
+retake compare out/v1 out/v2
+```
+
+The result is a Markdown page with before and after pictures, with the changed areas marked. It works well as a visual changelog or in a design review.
+
+## Documentation
+
+- [Getting started](docs/getting-started.md)
+- [Logins and test data](docs/logins-and-test-data.md)
+- [Keeping documentation screenshots current in CI](docs/ci.md)
+- [How steps are matched, and the limits](docs/matching.md)
+- [Flow file reference](docs/flow-files.md)
+
+## How it compares
+
+- **Screen recorders** give you one video. After a redesign you record it again.
+- **Hosted demo builders** such as Arcade or Supademo have editing, analytics and team features that Retake lacks. Retake is for people who want the files in their own repository.
+- **Playwright or Cypress scripts** give you full control. Retake needs no script and adds the camera, captions and guide.
+
+## Contributing and security
+
+Bug reports and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+Copyright 2026 Nexterday. Licensed under the [Apache License 2.0](LICENSE).

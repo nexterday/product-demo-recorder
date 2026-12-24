@@ -121,7 +121,7 @@
   function describeFrame(el) {
     return {
       id: stableId(el.id), name: el.getAttribute('name') || null, title: el.getAttribute('title'),
-      path: el.getAttribute('src') ? path(el.src) : null, index: [...document.querySelectorAll('iframe,frame')].indexOf(el),
+      path: el.getAttribute('src') ? path(el.src) : null, index: [...el.ownerDocument.querySelectorAll('iframe,frame')].indexOf(el),
     };
   }
 

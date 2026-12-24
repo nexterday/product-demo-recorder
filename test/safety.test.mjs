@@ -68,3 +68,20 @@ test('treats a link inside a menu item of the same name as one target', () => pa
     const take = await replay({ url, steps: [{ action: 'click', target }] }, { capture: false });
     assert.equal(take.steps[0].now.role, 'link');
   }));
+
+test('a flow from someone else cannot read local files or other secrets', async () => {
+  const step = { action: 'fill', env: 'HOME', target: { role: 'textbox', name: 'x', at: [0, 0] } };
+  await assert.rejects(replay({ url: 'http://127.0.0.1:1/', steps: [step] }), /Only names starting with RETAKE_/);
+  await assert.rejects(replay({ url: 'file:///etc/hosts', steps: [] }), /Only http and https/);
+  await assert.rejects(replay({ url: 'http://127.0.0.1:1/' }), /not a flow file/);
+});
+
+test('keeps keys out of the flow even in plain text fields', () => page('<label>API key <input name=k></label><label>City <input name=c></label>', async (url) => {
+  const session = await record(url, { headless: true });
+  await session.page.click('[name=k]'); await session.page.keyboard.type('sample-value');
+  await session.page.click('[name=c]'); await session.page.keyboard.type('Bern');
+  await session.page.click('[name=k]');
+  const flow = await session.finish();
+  assert.deepEqual(flow.steps.map((s) => s.value ?? s.env), ['RETAKE_K', 'Bern']);
+  assert.ok(!JSON.stringify(flow).includes('sample-value'));
+}));

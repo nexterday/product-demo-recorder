@@ -3,13 +3,38 @@ import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:f
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch } from './browser.mjs';
+import { interactive } from './interactive.mjs';
+import { words } from './text.mjs';
 
 const BUNDLE = join(dirname(fileURLToPath(import.meta.resolve('mediabunny'))), '../../bundles/mediabunny.mjs');
 const hash = (data) => createHash('sha256').update(data).digest('hex').slice(0, 16);
-const escape = (s) => s.replace(/([\\`*_[\]<>#|])/g, '\\$1');
+const escape = (s) => String(s).replace(/\s+/g, ' ').replace(/([\\`*_[\]<>#|])/g, '\\$1');
+
+// Opens the drawing page. Everything is served from memory on a secure origin, which video encoding needs.
+export async function withStage(shots, use) {
+  const browser = await launch();
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const local = { '/': ['text/html', new URL('./stage.html', import.meta.url)], '/webp.js': ['text/javascript', new URL('./webp.js', import.meta.url)], '/mediabunny.mjs': ['text/javascript', BUNDLE] };
+    await page.route('**', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
+      if (url.origin !== 'https://stage.invalid') return route.abort();
+      if (local[url.pathname]) return route.fulfill({ contentType: local[url.pathname][0], body: await readFile(local[url.pathname][1]) });
+      const shot = shots.get(url.pathname.replace('/shots/', ''));
+      return shot ? route.fulfill({ body: shot }) : route.fulfill({ status: 404, body: '' });
+    });
+    await page.goto('https://stage.invalid/');
+    await page.waitForFunction('window.ready', null, { timeout: 15000 }).catch(() => { throw new Error(`Renderer did not start. ${errors.join(' ')}`); });
+    return await use(page);
+  } finally {
+    await browser.close();
+  }
+}
 
 export async function render(take, out, { video = true } = {}) {
-  // Everything is served from memory on a secure origin, which video encoding needs.
   const shots = new Map();
   const put = (id, image) => { shots.set(id, image); return id; };
   const plan = {
@@ -29,23 +54,11 @@ export async function render(take, out, { video = true } = {}) {
   const previous = JSON.parse(await readFile(join(out, 'report.json'), 'utf8').catch(() => 'null'));
   await mkdir(dirname(out), { recursive: true });
   const temp = await mkdtemp(out + '.tmp-');
-  const browser = await launch();
   try {
-    const page = await browser.newPage();
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.route('https://stage.invalid/**', async (route) => {
-      const path = new URL(route.request().url()).pathname;
-      if (path === '/') return route.fulfill({ contentType: 'text/html', body: await readFile(new URL('./stage.html', import.meta.url)) });
-      if (path === '/webp.js') return route.fulfill({ contentType: 'text/javascript', body: await readFile(new URL('./webp.js', import.meta.url)) });
-      if (path === '/mediabunny.mjs') return route.fulfill({ contentType: 'text/javascript', body: await readFile(BUNDLE) });
-      const shot = shots.get(path.replace('/shots/', ''));
-      return shot ? route.fulfill({ contentType: 'image/jpeg', body: shot }) : route.fulfill({ status: 404, body: '' });
-    });
-    await page.goto('https://stage.invalid/');
-    await page.waitForFunction('window.ready', null, { timeout: 15000 }).catch(() => { throw new Error(`Renderer did not start. ${errors.join(' ')}`); });
-
+    return await withStage(shots, async (page) => {
     await mkdir(join(temp, 'images'));
+    await mkdir(join(temp, 'raw'));
+    const w = words(take.language), slides = [], { width, height } = take.viewport;
     const hashes = [];
     const still = async (file, id, box) => {
       const data = await page.evaluate(([f, b, v]) => window.renderStep(f, b, v), [id, box, take.viewport]);
@@ -53,18 +66,24 @@ export async function render(take, out, { video = true } = {}) {
       hashes.push(hash(shots.get(id)));
     };
     const lines = [`# ${escape(take.title)}`, ''];
-    if (video) lines.push(`![${escape(take.title)}](demo.webp)`, '', '[Watch the video](demo.mp4)', '');
+    if (video) lines.push(`![${escape(take.title)}](demo.webp)`, '', `[${w.video}](demo.mp4)`, '');
     for (const [i, step] of take.steps.entries()) {
       // For typing, show the field with its text in place.
       const typed = plan.steps[i].typing.at(-1);
       const file = `step-${String(step.number).padStart(2, '0')}.png`;
       await still(file, typed || plan.steps[i].before, step.box);
-      lines.push(`${step.number}. ${escape(step.text)}`, '', `   ![Step ${step.number}](images/${file})`, '');
+      const picture = await page.evaluate(([f, n]) => window.renderPlain(f, n), [typed || plan.steps[i].before, 1600]);
+      await writeFile(join(temp, 'raw', file.replace('.png', '.webp')), Buffer.from(picture, 'base64'));
+      const { box } = step;
+      slides.push({ text: step.text, image: `data:image/webp;base64,${picture}`, spot: [box.x / width, box.y / height, box.width / width, box.height / height].map((v) => +(v * 100).toFixed(2)) });
+      lines.push(`${step.number}. ${escape(step.text)}`, '', `   ![${w.step} ${step.number}](images/${file})`, '');
     }
     const last = plan.steps.at(-1)?.after.at(-1)?.file || plan.opening;
     await still('result.png', last, null);
-    lines.push('## Result', '', '![Result](images/result.png)', '');
+    lines.push(`## ${w.result}`, '', `![${w.result}](images/result.png)`, '');
     await writeFile(join(temp, 'guide.md'), lines.join('\n'));
+    slides.push({ text: w.result, image: `data:image/webp;base64,${await page.evaluate(([f, n]) => window.renderPlain(f, n), [last, 1600])}`, spot: null });
+    await writeFile(join(temp, 'demo.html'), interactive({ title: take.title, language: take.language, viewport: take.viewport, slides }));
 
     let clip = null;
     if (video) {
@@ -75,7 +94,7 @@ export async function render(take, out, { video = true } = {}) {
     }
     const report = {
       title: take.title, video: clip, images: hashes,
-      steps: take.steps.map(({ number, text, exact, renamed, score, was, now }) => ({ number, text, exact, score, ...(renamed || !exact ? { was: was.name, now: now.name } : {}) })),
+      steps: take.steps.map(({ number, action, text, exact, renamed, score, was, now }) => ({ number, action, text, exact, score, was: was.name, now: now.name })),
     };
     await writeFile(join(temp, 'report.json'), JSON.stringify(report, null, 2) + '\n');
     // Replace the old output only after everything has worked.
@@ -83,8 +102,8 @@ export async function render(take, out, { video = true } = {}) {
     await rename(temp, out);
     const changedImages = previous ? hashes.filter((h, i) => h !== previous.images?.[i]).length : null;
     return { ...report, changedImages };
+    });
   } finally {
-    await browser.close();
     await rm(temp, { recursive: true, force: true });
   }
 }

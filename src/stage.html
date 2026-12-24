@@ -133,5 +133,49 @@ window.renderStep = async (file, box, viewport) => {
   const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
   return toBase64(await blob.arrayBuffer());
 };
+// The clean picture, for the interactive demo and for comparisons.
+window.renderPlain = async (file, width) => {
+  const shot = await image(file), s = Math.min(1, width / shot.width);
+  canvas.width = Math.round(shot.width * s); canvas.height = Math.round(shot.height * s);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high';
+  g.drawImage(shot, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((done) => canvas.toBlob(done, 'image/webp', 0.9));
+  return toBase64(await blob.arrayBuffer());
+};
+
+// Marks the regions that differ and returns both pictures side by side.
+window.compareShots = async (a, b) => {
+  cache.clear();
+  const A = await image(a), B = await image(b), w = Math.max(A.width, B.width), h = Math.max(A.height, B.height), size = 16;
+  const pixels = (shot) => { canvas.width = w; canvas.height = h; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(shot, 0, 0); return g.getImageData(0, 0, w, h).data; };
+  const pa = pixels(A), pb = pixels(B), cols = Math.ceil(w / size), rows = Math.ceil(h / size), hit = new Uint8Array(cols * rows);
+  let count = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (Math.abs(pa[i] - pb[i]) + Math.abs(pa[i + 1] - pb[i + 1]) + Math.abs(pa[i + 2] - pb[i + 2]) > 96) { count++; hit[Math.floor(y / size) * cols + Math.floor(x / size)] = 1; }
+  }
+  if (!count) return { share: 0, image: null };
+  const boxes = [];
+  for (let start = 0; start < hit.length; start++) {
+    if (hit[start] !== 1) continue;
+    const box = [cols, rows, 0, 0], open = [start]; hit[start] = 2;
+    while (open.length) {
+      const at = open.pop(), x = at % cols, y = Math.floor(at / cols);
+      box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x + 1); box[3] = Math.max(box[3], y + 1);
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const nx = x + dx, ny = y + dy, n = ny * cols + nx;
+        if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && hit[n] === 1) { hit[n] = 2; open.push(n); }
+      }
+    }
+    boxes.push(box);
+  }
+  canvas.width = w * 2 + 24; canvas.height = h;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#d6dae6'; g.fillRect(0, 0, canvas.width, h);
+  g.drawImage(A, 0, 0); g.drawImage(B, w + 24, 0);
+  g.lineWidth = 4; g.strokeStyle = '#e5484d';
+  for (const [x1, y1, x2, y2] of boxes) g.strokeRect(w + 24 + x1 * size, y1 * size, (x2 - x1) * size, (y2 - y1) * size);
+  const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
+  return { share: count / (w * h), image: await toBase64(await blob.arrayBuffer()) };
+};
 window.ready = true;
 </script>

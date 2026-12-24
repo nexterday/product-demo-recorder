@@ -1,11 +1,15 @@
 #!/usr/bin/env node
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { basename, dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { record, saveFlow } from './record.mjs';
+import { describeStep } from './text.mjs';
 import { render } from './render.mjs';
-import { replay, StepError } from './replay.mjs';
-import { prepare, saveSession, startUrl } from './session.mjs';
+import { createInterface } from 'node:readline/promises';
+import { compare } from './compare.mjs';
+import { applyRepairs, replay, StepError } from './replay.mjs';
+import { translated, variants } from './variants.mjs';
+import { prepare, privateFile, saveSession, startUrl } from './session.mjs';
 
 const HELP = `retake: record a web app once, regenerate its video and guide any time
 
@@ -18,6 +22,12 @@ const HELP = `retake: record a web app once, regenerate its video and guide any 
       --update saves renamed or moved elements back into the flow.
       --accept confirms the closest match for a step that was refused.
       --skip leaves out a step that no longer exists.
+      --locale de,fr  --theme light,dark  --device desktop,tablet,mobile
+      Makes one set of files per combination. {locale} in --url is replaced.
+  retake repair <flow.json> [--url <url>]
+      Opens the app at each broken step so you can show the new way, then saves the flow.
+  retake compare <old output> <new output> [-o comparison]
+      Shows what changed between two runs, step by step.
   retake check <flow.json> [--url <url>]
       Replays without output. Exit code 1 if the interface changed, 2 if a step is broken.
 
@@ -30,9 +40,9 @@ These options can also be stored in retake.config.json, or another file named wi
   { "url": "http://localhost:8000", "reset": "npm run db:reset", "login": "login.flow.json" }
 `;
 
-const { values, positionals: [command, input] } = parseArgs({
+const { values, positionals: [command, input, second] } = parseArgs({
   allowPositionals: true, allowNegative: true,
-  options: { reset: { type: 'string' }, login: { type: 'string' }, session: { type: 'string' }, config: { type: 'string' }, out: { type: 'string', short: 'o' }, url: { type: 'string' }, title: { type: 'string' }, update: { type: 'boolean' }, accept: { type: 'string', multiple: true, default: [] }, skip: { type: 'string', multiple: true, default: [] }, video: { type: 'boolean', default: true }, help: { type: 'boolean', short: 'h' } },
+  options: { locale: { type: 'string' }, theme: { type: 'string' }, device: { type: 'string' }, reset: { type: 'string' }, login: { type: 'string' }, session: { type: 'string' }, config: { type: 'string' }, out: { type: 'string', short: 'o' }, url: { type: 'string' }, title: { type: 'string' }, update: { type: 'boolean' }, accept: { type: 'string', multiple: true, default: [] }, skip: { type: 'string', multiple: true, default: [] }, video: { type: 'boolean', default: true }, help: { type: 'boolean', short: 'h' } },
 });
 const log = (line) => console.log(line);
 const drifted = (step) => !step.exact || step.renamed;
@@ -73,12 +83,35 @@ async function main() {
     await saveFlow(out, flow);
     return log(`Saved ${flow.steps.length} steps to ${out}`);
   }
-  if (command !== 'render' && command !== 'check') throw new StepError(`Unknown command "${command}".\n\n${HELP}`);
+  if (command === 'compare') {
+    if (!second) throw new StepError('Name two output folders: retake compare <old> <new>.');
+    const out = resolve(values.out || 'comparison');
+    const { changed, total } = await compare(resolve(input), resolve(second), out);
+    return log(`${changed} of ${total} steps look different. Wrote ${out}`);
+  }
+  if (!['render', 'check', 'repair'].includes(command)) throw new StepError(`Unknown command "${command}".\n\n${HELP}`);
 
   const flow = JSON.parse(await readFile(input, 'utf8'));
-  const url = startUrl(flow.url, setup.url);
+  if (command === 'repair') {
+    const url = startUrl(flow.url, setup.url), ask = createInterface({ input: process.stdin, output: process.stdout });
+    const { repaired } = await replay(flow, {
+      url, capture: false, headless: false, state: await prepare({ ...setup, url }), log,
+      onBroken: async ({ message }) => {
+        log(message.split('\nShow the new way')[0]);
+        await ask.question('Do this step in the Chrome window, then press Enter here. ');
+      },
+    }).finally(() => ask.close());
+    if (!repaired.length) return log('Nothing to repair.');
+    await saveFlow(input, applyRepairs(flow, repaired));
+    for (const r of repaired) log(`Step ${r.number}: ${r.keep ? 'added before it' : 'replaced by'} ${r.steps.map((s) => describeStep(s)).join(', ') || 'nothing'}`);
+    return log(`Saved ${input}`);
+  }
+
+  const looks = variants(values);
+  const plain = setup.url?.replace('{locale}', 'en');
+  const url = startUrl(flow.url, plain);
   const skip = values.skip.map(Number);
-  const take = await replay(flow, { url, state: await prepare({ ...setup, url }), capture: command === 'render', accept: values.accept.map(Number), skip, log });
+  const take = await replay(flow, { url, state: await prepare({ ...setup, url }), capture: command === 'render' && !looks.length, accept: values.accept.map(Number), skip, log });
   const changed = take.steps.filter(drifted);
   if (command === 'check') {
     log(changed.length ? `${changed.length} step(s) changed. Run "retake render" to refresh.` : 'All steps still match.');
@@ -86,6 +119,25 @@ async function main() {
     return;
   }
   const out = resolve(values.out || `out/${basename(input).replace(/(\.flow)?\.json$/, '')}`);
+  if (looks.length) {
+    // The first run found every step; each combination now follows it from a fresh start.
+    let failed = 0;
+    for (const { name, locale, look } of looks) {
+      log(`\n${name}`);
+      const there = startUrl(flow.url, setup.url?.replace('{locale}', locale || 'en'));
+      const language = locale ? new Intl.Locale(locale).language : 'en';
+      try {
+        const next = await replay(locale ? translated(flow, take) : flow, { url: there, state: await prepare({ ...setup, url: there }), accept: values.accept.map(Number), skip: locale ? [] : skip, look, language, log });
+        await render(next, resolve(out, name), { video: values.video });
+      } catch (error) {
+        if (!(error instanceof StepError)) throw error;
+        failed++;
+        log(error.message.split('\nShow the new way')[0]);
+      }
+    }
+    if (failed) throw new StepError(`${failed} of ${looks.length} combinations could not be made.`);
+    return log(`\nWrote ${looks.length} sets to ${out}`);
+  }
   const report = await render(take, out, { video: values.video });
   if (values.update && (changed.length || skip.length)) {
     for (const step of changed) { const { anchor, ...target } = step.now; flow.steps[step.number - 1].target = target; }
@@ -101,8 +153,7 @@ main().catch(async (error) => {
   console.error(error instanceof StepError ? error.message : error);
   if (error.screenshot) {
     const file = resolve('.retake/failure.png');
-    await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, error.screenshot, { mode: 0o600 });
+    await privateFile(file, error.screenshot);
     console.error(`The page at that moment: ${file}`);
   }
   process.exitCode = 2;

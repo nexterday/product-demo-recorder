@@ -1,0 +1,15 @@
+name: Bug report
+description: A step was missed, a video looks wrong, or a command failed.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Include the command and its output. Remove private data first. }
+    validations: { required: true }
+  - type: textarea
+    id: step
+    attributes: { label: The step from the flow file, description: If a step was not found., render: json }
+  - type: input
+    id: versions
+    attributes: { label: 'Retake, Node.js and Chrome versions, operating system' }
+    validations: { required: true }

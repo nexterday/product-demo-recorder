@@ -1,9 +1,11 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { launch, open, VIEWPORT } from './browser.mjs';
+import { checkFlow } from './replay.mjs';
 import { describeStep } from './text.mjs';
 
 export async function record(url, { headless = false, title, state, log = () => {} } = {}) {
+  checkFlow({ steps: [] }, url);
   const steps = [];
   const browser = await launch({ headless });
   const onStep = (step) => {

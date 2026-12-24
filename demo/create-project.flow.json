@@ -40,7 +40,11 @@
           0.456
         ]
       },
-      "value": "Spring launch"
+      "value": "Spring launch",
+      "values": {
+        "de": "Frühjahrsaktion",
+        "fr": "Lancement de printemps"
+      }
     },
     {
       "action": "select",
@@ -77,5 +81,9 @@
         ]
       }
     }
-  ]
+  ],
+  "titles": {
+    "de": "Ein Projekt anlegen",
+    "fr": "Créer un projet"
+  }
 }

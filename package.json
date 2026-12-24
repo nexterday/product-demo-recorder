@@ -1,17 +1,41 @@
 {
   "name": "retake",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
-  "description": "Record a web app once, then regenerate its demo video and guide whenever the interface changes.",
+  "description": "Record a web app once and keep its product demo video, step-by-step guide and documentation screenshots up to date.",
+  "keywords": [
+    "product demo",
+    "demo video",
+    "documentation screenshots",
+    "step-by-step guide",
+    "interactive demo",
+    "screen recording",
+    "playwright",
+    "docs as code",
+    "visual changelog"
+  ],
+  "license": "Apache-2.0",
+  "author": "Nexterday",
+  "homepage": "https://github.com/nexterday/retake#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nexterday/retake.git"
+  },
+  "bugs": "https://github.com/nexterday/retake/issues",
   "type": "module",
   "bin": {
     "retake": "src/cli.mjs"
   },
+  "files": [
+    "src",
+    "docs",
+    "CHANGELOG.md"
+  ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=3 test/*.test.mjs",
+    "test": "node --test --test-concurrency=4 test/*.test.mjs",
     "demo": "node demo/serve.mjs"
   },
   "dependencies": {

@@ -11,7 +11,9 @@ button{font:inherit;font-weight:600;border:1px solid #d5d9e6;background:#fff;bor
 form h2{margin:0 0 16px;font-size:20px}label{display:block;font-weight:600;margin:0 0 14px}input,select{font:inherit;width:100%;margin-top:5px;padding:9px 11px;border:1px solid #cbd1e0;border-radius:8px;background:#fff}
 .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}.toast{position:fixed;bottom:26px;right:26px;background:#167a4a;color:#fff;border-radius:9px;padding:12px 18px;font-weight:600;display:none}
 .v2{background:#f8f5f0}.v2 nav{order:2;border:0;border-left:1px solid #e8e0d4}.v2 .primary{background:#0f766e;border-color:#0f766e;border-radius:99px}.v2 nav a.on{background:#dcf3ef;color:#0f766e}.v2 .list{grid-template-columns:1fr 1fr}
-</style>
+@media (prefers-color-scheme:dark){body,.v2{background:#12151f;color:#e6e9f4}nav,li,form,button,input,select{background:#1c2130;border-color:#343c54;color:inherit}nav a{color:#a9b2cb}nav a.on,.v2 nav a.on{background:#2a3563;color:#c3ceff}li em{color:#9aa5c2}}
+@media (max-width:640px){body{flex-direction:column}nav{width:100%;order:0!important;border:0;padding:14px 16px}nav b{margin:0 0 6px}nav a{display:inline-block}main{padding:18px}.v2 .list{grid-template-columns:1fr}form{width:calc(100vw - 32px)}}
+</style><meta name="viewport" content="width=device-width,initial-scale=1">
 <body><nav aria-label="Main"><b>Lumen</b><a class="on" href="?">Projects</a><a href="?people">People</a><a href="?settings">Settings</a></nav>
 <main><header><h1>Projects</h1><div id="actions"></div></header><ul class="list"></ul></main>
 <div class="shade"><form><h2></h2><label><span id="n"></span><input name="title" autocomplete="off"></label>
@@ -20,15 +22,22 @@ form h2{margin:0 0 16px;font-size:20px}label{display:block;font-weight:600;margi
 <script>
 const v = Number('{{VERSION}}'), $ = (s) => document.querySelector(s);
 const t = v === 1 ? { open: 'New project', name: 'Project name', save: 'Save' } : { open: 'Create project', name: 'Name of project', save: 'Create project' };
+const words = {
+  de: { 'New project': 'Neues Projekt', 'Create project': 'Projekt anlegen', 'Project name': 'Projektname', 'Name of project': 'Name des Projekts', Save: 'Speichern', Cancel: 'Abbrechen', Projects: 'Projekte', People: 'Personen', Settings: 'Einstellungen', Archive: 'Archivieren', Archived: 'Archiviert', 'Project created': 'Projekt angelegt', Marketing: 'Marketing', Engineering: 'Entwicklung', 'Annual report': 'Jahresbericht', 'Mobile app': 'Mobile App', 'Brand refresh': 'Neuer Markenauftritt' },
+  fr: { 'New project': 'Nouveau projet', 'Create project': 'Créer le projet', 'Project name': 'Nom du projet', 'Name of project': 'Nom du projet', Team: 'Équipe', Save: 'Enregistrer', Cancel: 'Annuler', Projects: 'Projets', People: 'Personnes', Settings: 'Paramètres', Archive: 'Archiver', Archived: 'Archivé', 'Project created': 'Projet créé', Engineering: 'Ingénierie', 'Annual report': 'Rapport annuel', 'Mobile app': 'Application mobile', 'Brand refresh': 'Nouvelle identité' },
+}[navigator.language.slice(0, 2)] || {};
+const tr = (s) => words[s] || s;
+document.documentElement.lang = navigator.language;
 if (v > 1) document.body.className = 'v2';
 $('#actions').innerHTML = v === 1 ? '<button class="primary" id="new-project">New project</button>'
   : v === 2 ? '<button>Delete projects</button> <button class="primary" data-open>Create project</button>' : '<button>Delete projects</button> <button>Export list</button>';
-$('form h2').textContent = t.open; $('#n').textContent = t.name; $('#save').textContent = t.save;
+$('form h2').textContent = tr(t.open); $('#n').textContent = tr(t.name); $('#save').textContent = tr(t.save);
+for (const el of document.querySelectorAll('nav a, h1, label span, option, #cancel, #actions button')) el.textContent = tr(el.textContent);
 if (v > 1) $('#save').removeAttribute('id');
-const add = (name, team) => { const li = document.createElement('li'); li.innerHTML = '<span></span><em></em><button>Archive</button>'; li.children[0].textContent = name; li.children[1].textContent = team; $('.list').prepend(li); };
+const add = (name, team) => { const li = document.createElement('li'); li.innerHTML = '<span></span><em></em><button></button>'; [name, team, 'Archive'].forEach((text, i) => { li.children[i].textContent = tr(text); }); $('.list').prepend(li); };
 [['Annual report', 'Marketing'], ['Mobile app', 'Engineering'], ['Brand refresh', 'Design']].forEach((p) => add(...p));
 $('#new-project, [data-open]')?.addEventListener('click', () => setTimeout(() => $('.shade').classList.add('open'), 150));
 $('#cancel').onclick = () => $('.shade').classList.remove('open');
-$('form').onsubmit = (e) => { e.preventDefault(); add($('[name=title]').value, $('[name=team]').value); $('.shade').classList.remove('open'); $('.toast').textContent = 'Project created'; $('.toast').style.display = 'block'; };
-document.querySelector('.list').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') { e.target.closest('li').style.opacity = .4; e.target.textContent = 'Archived'; } });
+$('form').onsubmit = (e) => { e.preventDefault(); add($('[name=title]').value, $('[name=team]').value); $('.shade').classList.remove('open'); $('.toast').textContent = tr('Project created'); $('.toast').style.display = 'block'; };
+document.querySelector('.list').addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') { e.target.closest('li').style.opacity = .4; e.target.textContent = tr('Archived'); } });
 </script></body></html>
