@@ -12,7 +12,7 @@ export async function record(url, { headless = false, title, state, log = () => 
     const last = steps.at(-1);
     // Typing again in the same field replaces the earlier text.
     if (step.action === 'fill' && last?.action === 'fill' && JSON.stringify(last.target) === JSON.stringify(step.target)) steps.pop();
-    if (step.secret) step.env = 'RETAKE_' + (step.target.field || step.target.name || 'SECRET').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+    if (step.secret) step.env = 'DEMO_' + (step.target.field || step.target.name || 'SECRET').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
     delete step.secret;
     if (step.env) delete step.value;
     steps.push(step);

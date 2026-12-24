@@ -16,7 +16,7 @@ const cli = (args, env = {}) => new Promise((done) => execFile(process.execPath,
   (error, stdout, stderr) => done({ code: error?.code || 0, text: stdout + stderr })));
 
 before(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'retake-'));
+  dir = await mkdtemp(join(tmpdir(), 'demo-recorder-'));
   // A small app with a login and a counter file that a reset can restore.
   server = createServer(async (request, response) => {
     const send = (body, headers = {}) => { response.writeHead(200, { 'content-type': 'text/html', ...headers }); response.end('<!doctype html><title>T</title>' + body); };
@@ -31,21 +31,21 @@ before(async () => {
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   url = `http://127.0.0.1:${server.address().port}/`;
-  await writeFile(join(dir, 'login.json'), JSON.stringify({ title: 'L', url, steps: [step('fill', 'textbox', 'Password', { env: 'RETAKE_PW', target: { role: 'textbox', name: 'Password', type: 'password', context: '', at: [0, 0] } }), step('click', 'button', 'Log in')] }));
+  await writeFile(join(dir, 'login.json'), JSON.stringify({ title: 'L', url, steps: [step('fill', 'textbox', 'Password', { env: 'DEMO_PW', target: { role: 'textbox', name: 'Password', type: 'password', context: '', at: [0, 0] } }), step('click', 'button', 'Log in')] }));
   await writeFile(join(dir, 'add.json'), JSON.stringify({ title: 'Add', url, viewport: { width: 1280, height: 800 }, steps: [step('click', 'button', 'Add item')] }));
 });
 after(async () => { server.closeAllConnections(); server.close(); await rm(dir, { recursive: true, force: true }); });
 
 test('config with reset and login makes a flow repeatable', async () => {
-  await writeFile(join(dir, 'retake.config.json'), JSON.stringify({ reset: 'rm -f count', login: 'login.json' }));
+  await writeFile(join(dir, 'demo-recorder.config.json'), JSON.stringify({ reset: 'rm -f count', login: 'login.json' }));
   for (let i = 0; i < 2; i++) {
-    const run = await cli(['check', 'add.json'], { RETAKE_PW: 'sample' });
+    const run = await cli(['check', 'add.json'], { DEMO_PW: 'sample' });
     assert.equal(run.code, 0, run.text);
   }
-  const failed = await cli(['check', 'add.json', '--reset', 'exit 3'], { RETAKE_PW: 'sample' });
+  const failed = await cli(['check', 'add.json', '--reset', 'exit 3'], { DEMO_PW: 'sample' });
   assert.equal(failed.code, 2);
   assert.match(failed.text, /reset command failed/);
-  await rm(join(dir, 'retake.config.json'));
+  await rm(join(dir, 'demo-recorder.config.json'));
 });
 
 test('a saved session is private and signs the replay in', async () => {

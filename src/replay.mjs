@@ -11,7 +11,7 @@ export function checkFlow(flow, url = flow.url) {
   if (!Array.isArray(flow.steps) || !URL.canParse(url)) throw new StepError('This is not a flow file.');
   if (!/^https?:$/.test(new URL(url).protocol)) throw new StepError(`Only http and https addresses can be opened, not ${url}.`);
   for (const step of flow.steps) {
-    if (step.env && !/^RETAKE_[A-Z0-9_]+$/.test(step.env)) throw new StepError(`The flow asks for the environment variable ${step.env}. Only names starting with RETAKE_ are allowed.`);
+    if (step.env && !/^DEMO_[A-Z0-9_]+$/.test(step.env)) throw new StepError(`The flow asks for the environment variable ${step.env}. Only names starting with DEMO_ are allowed.`);
   }
 }
 
@@ -30,7 +30,7 @@ async function scopeFor(page, step) {
   let best = null, bestScore = 0;
   for (const frame of page.frames().slice(1)) {
     const element = await frame.frameElement().catch(() => null);
-    const now = await element?.evaluate((el) => window.__retakeLib.describeFrame(el)).catch(() => null);
+    const now = await element?.evaluate((el) => window.__demoRecorderLib.describeFrame(el)).catch(() => null);
     if (!now) continue;
     const score = (now.id && now.id === step.frame.id ? 3 : 0) + (now.name && now.name === step.frame.name ? 3 : 0) +
       (now.title && now.title === step.frame.title ? 1 : 0) + (now.path && now.path === step.frame.path ? 2 : 0) + (now.index === step.frame.index ? 0.5 : 0);
@@ -46,7 +46,7 @@ async function locate(page, step, number, timeout, accept) {
     try {
       scope = await scopeFor(page, step);
       if (!scope) { await sleep(100); continue; }
-      result = await scope.evaluate((want) => window.__retakeLib.resolve(want), step.target);
+      result = await scope.evaluate((want) => window.__demoRecorderLib.resolve(want), step.target);
     } catch { await sleep(100); continue; } // the page is navigating
     if (result.exact) break;
     result.usable ||= accept && !!result.now && result.score > 0;
@@ -60,12 +60,12 @@ async function locate(page, step, number, timeout, accept) {
     const near = (result?.closest || []).map((c) => `  - ${c.role} "${c.name}" (${Math.round(c.score * 100)}%)`).join('\n');
     const error = new StepError(`Step ${number}: could not safely find ${step.target.role} "${step.target.name}".` +
       (near ? `\nClosest on the page:\n${near}` : '\nNothing similar is on the page.') +
-      '\nShow the new way with "retake repair".' +
+      '\nShow the new way with "demo-recorder repair".' +
       (near ? ` Or, if the first one above is right, use --accept ${number} --update.` : '') + ` If the step is no longer needed, use --skip ${number} --update.`);
     error.notFound = true;
     throw error;
   }
-  const element = (await scope.evaluateHandle(() => window.__retakeBest)).asElement();
+  const element = (await scope.evaluateHandle(() => window.__demoRecorderBest)).asElement();
   if (!element) throw new Error('Element is not attached');
   return { element, ...result };
 }
@@ -141,7 +141,7 @@ export async function replay(flow, {
             if (attempt === 1) log(`${number}. ${text}` + ((found.exact && !renamed) || step.target.anchor ? '' : `  [found again, ${Math.round(found.score * 100)}% match, was "${step.target.name}"]`));
             await found.element.scrollIntoViewIfNeeded({ timeout });
             box = await found.element.boundingBox();
-            found.now.anchor = await found.element.evaluate((el) => window.__retakeLib.anchor(el));
+            found.now.anchor = await found.element.evaluate((el) => window.__demoRecorderLib.anchor(el));
             before = await shoot();
             await perform(page, found.element, step, { timeout }, async () => typing.push(await shoot()));
             if (step.action === 'select') option = await found.element.evaluate((el) => el.selectedIndex).catch(() => undefined);
@@ -165,7 +165,7 @@ export async function replay(flow, {
         await settle();
         onStep = () => {};
         // If the person did not do the recorded step themselves and it can be done now, theirs lead up to it.
-        const done = await page.evaluate(([want, all]) => all.some((s) => s.action === want.action && window.__retakeLib.score(want.target, s.target) >= 0.5), [step, shown]);
+        const done = await page.evaluate(([want, all]) => all.some((s) => s.action === want.action && window.__demoRecorderLib.score(want.target, s.target) >= 0.5), [step, shown]);
         let keep = false;
         if (!done && shown.length) {
           try { await act(2500); keep = true; } catch (again) { if (!again.notFound) throw again; }

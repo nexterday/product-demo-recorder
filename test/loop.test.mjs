@@ -12,7 +12,7 @@ let v1, v2, v3, dir, flow;
 
 before(async () => {
   [v1, v2, v3] = await Promise.all([serve(1), serve(2), serve(3)]);
-  dir = await mkdtemp(join(tmpdir(), 'retake-'));
+  dir = await mkdtemp(join(tmpdir(), 'demo-recorder-'));
 });
 after(async () => { [v1, v2, v3].forEach((s) => s.close()); await rm(dir, { recursive: true, force: true }); });
 

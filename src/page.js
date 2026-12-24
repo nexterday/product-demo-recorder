@@ -1,6 +1,6 @@
 // Runs inside the recorded page. Describes elements and finds them again later.
 (() => {
-  if (window.__retakeLib) return;
+  if (window.__demoRecorderLib) return;
 
   const SELECTOR = 'a[href],button,input:not([type=hidden]),select,textarea,summary,label,[role=button],[role=link],[role=tab],' +
     '[role=menuitem],[role=option],[role=checkbox],[role=radio],[role=switch],[role=combobox],[onclick],[tabindex]:not([tabindex="-1"]),[contenteditable=true],[contenteditable=""]';
@@ -162,7 +162,7 @@
   function resolve(want) {
     if (want.anchor) {
       const el = candidates().find((c) => role(c) === want.role && anchor(c) === want.anchor);
-      window.__retakeBest = el || null;
+      window.__demoRecorderBest = el || null;
       return { exact: !!el, usable: !!el, margin: 1, score: el ? 1 : 0, now: el ? describe(el) : null, closest: [] };
     }
     const ranked = candidates().map((el) => ({ el, now: describe(el) }))
@@ -175,7 +175,7 @@
     const margin = best ? best.score - (second?.score || 0) : 0;
     const exact = !!best && best.score >= 0.9 && margin >= 0.05;
     const usable = !!best && best.score >= 0.5 && margin >= 0.08;
-    window.__retakeBest = best?.score > 0 ? best.el : null;
+    window.__demoRecorderBest = best?.score > 0 ? best.el : null;
     return {
       exact, usable, margin: +margin.toFixed(2),
       score: best ? +best.score.toFixed(2) : 0,
@@ -194,5 +194,5 @@
     return hit;
   }
 
-  window.__retakeLib = { describe, describeFrame, anchor, resolve, target, similarity, score };
+  window.__demoRecorderLib = { describe, describeFrame, anchor, resolve, target, similarity, score };
 })();

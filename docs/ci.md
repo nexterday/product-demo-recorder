@@ -1,6 +1,6 @@
 # Keeping documentation screenshots current in CI
 
-`retake check` replays a flow without making files.
+`demo-recorder check` replays a flow without making files.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -23,11 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: npm ci && (npm start &) && npx --yes wait-on http://localhost:3000
-      - uses: nexterday/retake@main
+      - uses: nexterday/product-demo-recorder@main
         with:
           flow: docs/create-project.flow.json
         env:
-          RETAKE_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
 ```
 
 The files are attached to the run, and the guide appears in its summary. Pin the action to a release or commit in your own project.

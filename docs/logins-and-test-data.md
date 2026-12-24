@@ -7,13 +7,13 @@ A flow can only be repeated if the app starts in the same state each time.
 Record the login as a flow of its own:
 
 ```bash
-retake record http://localhost:3000/login -o login.flow.json
+demo-recorder record http://localhost:3000/login -o login.flow.json
 ```
 
-The password is not saved. The flow names an environment variable instead, for example `RETAKE_PASSWORD`. Set it, then use the login for other flows:
+The password is not saved. The flow names an environment variable instead, for example `DEMO_PASSWORD`. Set it, then use the login for other flows:
 
 ```bash
-retake render create-project.flow.json --login login.flow.json
+demo-recorder render create-project.flow.json --login login.flow.json
 ```
 
 This is the best choice for CI.
@@ -23,8 +23,8 @@ This is the best choice for CI.
 For single sign-on or two-factor logins, sign in once and keep the session:
 
 ```bash
-retake login http://localhost:3000
-retake render create-project.flow.json --session .retake/session.json
+demo-recorder login http://localhost:3000
+demo-recorder render create-project.flow.json --session .demo-recorder/session.json
 ```
 
 The session file gives access to your account. It is readable only by you and kept out of git. Delete it when you no longer need it.
@@ -34,12 +34,12 @@ The session file gives access to your account. It is readable only by you and ke
 `--reset` runs a command before each replay, such as restoring a database:
 
 ```bash
-retake render create-project.flow.json --reset "npm run db:reset"
+demo-recorder render create-project.flow.json --reset "npm run db:reset"
 ```
 
 ## Keep the settings in a file
 
-`retake.config.json` in the current folder:
+`demo-recorder.config.json` in the current folder:
 
 ```json
 {

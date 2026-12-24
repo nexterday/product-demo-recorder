@@ -20,7 +20,7 @@ export function align(before, after) {
 
 export async function compare(oldDir, newDir, out) {
   const load = async (dir) => {
-    try { return JSON.parse(await readFile(join(dir, 'report.json'), 'utf8')); } catch { throw new StepError(`${dir} is not an output folder of "retake render".`); }
+    try { return JSON.parse(await readFile(join(dir, 'report.json'), 'utf8')); } catch { throw new StepError(`${dir} is not an output folder of "demo-recorder render".`); }
   };
   const [before, after] = await Promise.all([load(oldDir), load(newDir)]);
   const existing = await readdir(out).catch(() => []);

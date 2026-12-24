@@ -20,7 +20,7 @@ A flow is a JSON file that is meant to be read, edited and kept in git.
 | --- | --- |
 | `action` | `click`, `fill`, `select` or `press` |
 | `value`, `values` | Text or option, and versions of it per language |
-| `env` | Environment variable that holds a secret. Its name starts with `RETAKE_` |
+| `env` | Environment variable that holds a secret. Its name starts with `DEMO_` |
 | `text`, `texts` | Your own caption, and versions of it per language |
 | `target` | Description of the element; see [How steps are matched](matching.md) |
 | `frame`, `tab` | Where the step happened, if not on the main page |

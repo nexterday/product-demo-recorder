@@ -11,15 +11,15 @@ npm run demo
 In a second terminal:
 
 ```bash
-retake record http://127.0.0.1:4171/ -o my.flow.json
-retake render my.flow.json -o out/v1
-retake render my.flow.json -o out/v2 --url http://127.0.0.1:4172/
+demo-recorder record http://127.0.0.1:4171/ -o my.flow.json
+demo-recorder render my.flow.json -o out/v1
+demo-recorder render my.flow.json -o out/v2 --url http://127.0.0.1:4172/
 ```
 
 The last command stops at the Save button, because the redesign calls it "Create project". Look at the suggestion and confirm it:
 
 ```bash
-retake render my.flow.json -o out/v2 --url http://127.0.0.1:4172/ --accept 4 --update
+demo-recorder render my.flow.json -o out/v2 --url http://127.0.0.1:4172/ --accept 4 --update
 ```
 
 `--update` saves the new names, so the next run needs no confirmation.

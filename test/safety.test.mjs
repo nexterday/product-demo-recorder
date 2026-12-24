@@ -32,8 +32,8 @@ test('never stores passwords and submits a form with Enter once', () => page(
     const result = await session.finish();
     assert.deepEqual(result.steps.map((s) => s.action), ['fill', 'fill', 'press']);
     assert.ok(!JSON.stringify(result).includes('not-a-real-one'));
-    assert.equal(result.steps[1].env, 'RETAKE_PW');
-    await assert.rejects(replay(result, { capture: false }), /RETAKE_PW/);
+    assert.equal(result.steps[1].env, 'DEMO_PW');
+    await assert.rejects(replay(result, { capture: false }), /DEMO_PW/);
   }));
 
 test('finds a clickable card without semantics again', () => page(
@@ -71,7 +71,7 @@ test('treats a link inside a menu item of the same name as one target', () => pa
 
 test('a flow from someone else cannot read local files or other secrets', async () => {
   const step = { action: 'fill', env: 'HOME', target: { role: 'textbox', name: 'x', at: [0, 0] } };
-  await assert.rejects(replay({ url: 'http://127.0.0.1:1/', steps: [step] }), /Only names starting with RETAKE_/);
+  await assert.rejects(replay({ url: 'http://127.0.0.1:1/', steps: [step] }), /Only names starting with DEMO_/);
   await assert.rejects(replay({ url: 'file:///etc/hosts', steps: [] }), /Only http and https/);
   await assert.rejects(replay({ url: 'http://127.0.0.1:1/' }), /not a flow file/);
 });
@@ -82,6 +82,6 @@ test('keeps keys out of the flow even in plain text fields', () => page('<label>
   await session.page.click('[name=c]'); await session.page.keyboard.type('Bern');
   await session.page.click('[name=k]');
   const flow = await session.finish();
-  assert.deepEqual(flow.steps.map((s) => s.value ?? s.env), ['RETAKE_K', 'Bern']);
+  assert.deepEqual(flow.steps.map((s) => s.value ?? s.env), ['DEMO_K', 'Bern']);
   assert.ok(!JSON.stringify(flow).includes('sample-value'));
 }));

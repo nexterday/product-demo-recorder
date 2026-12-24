@@ -11,5 +11,5 @@ body:
     attributes: { label: The step from the flow file, description: If a step was not found., render: json }
   - type: input
     id: versions
-    attributes: { label: 'Retake, Node.js and Chrome versions, operating system' }
+    attributes: { label: 'Product Demo Recorder, Node.js and Chrome versions, operating system' }
     validations: { required: true }

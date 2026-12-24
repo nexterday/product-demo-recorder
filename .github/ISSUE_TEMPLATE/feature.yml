@@ -1,5 +1,5 @@
 name: Feature request
-description: Something you would like to do with Retake.
+description: Something you would like to do with Product Demo Recorder.
 labels: [enhancement]
 body:
   - type: textarea

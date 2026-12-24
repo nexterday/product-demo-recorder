@@ -1,24 +1,24 @@
-# Retake
+# Product Demo Recorder
 
 Product demo videos and documentation screenshots that stay up to date. Click through your web app once. When the interface changes, one command makes the video, the step-by-step guide and every screenshot again.
 
-![Creating a project in a sample app, recorded with Retake](docs/images/demo.webp)
+![Creating a project in a sample app, recorded with Product Demo Recorder](docs/images/demo.webp)
 
 - **Four results from one recording:** an MP4 video, an animated image for your README, a Markdown guide with marked screenshots, and an interactive demo in a single HTML file.
-- **Survives redesigns:** buttons are recognised by what they are, not by a CSS selector. If a step can't be found safely, Retake stops instead of clicking something else.
+- **Survives redesigns:** buttons are recognised by what they are, not by a CSS selector. If a step can't be found safely, Product Demo Recorder stops instead of clicking something else.
 - **Repairs only what broke:** show the new way for one step and keep the rest of the recording.
 - **Languages, dark mode and phones:** make every version from the same recording.
 - **Runs on your computer:** no account, no upload, no tracking, no ffmpeg.
 
-Retake is at an early stage. The flow format may still change before 1.0.
+Product Demo Recorder is at an early stage. The flow format may still change before 1.0.
 
 ## Quick start
 
 You need Node.js 20 or later and Google Chrome.
 
 ```bash
-git clone https://github.com/nexterday/retake.git
-cd retake
+git clone https://github.com/nexterday/product-demo-recorder.git
+cd product-demo-recorder
 npm install
 npm link
 ```
@@ -26,13 +26,13 @@ npm link
 Record a flow. Chrome opens; click through your app and close the window when you are done.
 
 ```bash
-retake record http://localhost:3000 -o create-project.flow.json
+demo-recorder record http://localhost:3000 -o create-project.flow.json
 ```
 
 Make the video, guide and demo:
 
 ```bash
-retake render create-project.flow.json
+demo-recorder render create-project.flow.json
 ```
 
 After the next change to your interface, run the second command again.
@@ -49,13 +49,13 @@ After the next change to your interface, run the second command again.
 
 ## When the interface changes
 
-Retake compares every element on the page with the one you recorded: its role, name, surroundings, field name and position.
+Product Demo Recorder compares every element on the page with the one you recorded: its role, name, surroundings, field name and position.
 
-| What changed | What Retake does |
+| What changed | What Product Demo Recorder does |
 | --- | --- |
 | Moved, restyled, or reworded slightly | Finds it and tells you |
 | Reworded completely | Stops and names the closest match. Confirm it with `--accept` |
-| Replaced by other steps | `retake repair` opens the app at that point so you can show the new way |
+| Replaced by other steps | `demo-recorder repair` opens the app at that point so you can show the new way |
 | Removed | Leave it out with `--skip` |
 
 As a test, 20 steps recorded on Moodle 4.5 were replayed on Moodle 5.3, which has a redesigned interface. 17 were found without help, two needed a repair and one no longer existed. The [matching page](docs/matching.md) has the details and the limits.
@@ -63,7 +63,7 @@ As a test, 20 steps recorded on Moodle 4.5 were replayed on Moodle 5.3, which ha
 ## Languages, themes and devices
 
 ```bash
-retake render create-project.flow.json --locale en,de,fr --theme light,dark --device desktop,mobile
+demo-recorder render create-project.flow.json --locale en,de,fr --theme light,dark --device desktop,mobile
 ```
 
 This makes twelve sets of files. Captions and guides are written in English, German, French, Spanish and Italian.
@@ -71,7 +71,7 @@ This makes twelve sets of files. Captions and guides are written in English, Ger
 ## See what changed between two versions
 
 ```bash
-retake compare out/v1 out/v2
+demo-recorder compare out/v1 out/v2
 ```
 
 The result is a Markdown page with before and after pictures, with the changed areas marked. It works well as a visual changelog or in a design review.
@@ -87,8 +87,8 @@ The result is a Markdown page with before and after pictures, with the changed a
 ## How it compares
 
 - **Screen recorders** give you one video. After a redesign you record it again.
-- **Hosted demo builders** such as Arcade or Supademo have editing, analytics and team features that Retake lacks. Retake is for people who want the files in their own repository.
-- **Playwright or Cypress scripts** give you full control. Retake needs no script and adds the camera, captions and guide.
+- **Hosted demo builders** such as Arcade or Supademo have editing, analytics and team features that Product Demo Recorder lacks. Product Demo Recorder is for people who want the files in their own repository.
+- **Playwright or Cypress scripts** give you full control. Product Demo Recorder needs no script and adds the camera, captions and guide.
 
 ## Contributing and security
 

@@ -1,4 +1,4 @@
-name: Retake
+name: Product Demo Recorder
 description: Make product demo videos, guides and documentation screenshots from a recorded flow.
 author: Nexterday
 branding: { icon: video, color: blue }
@@ -10,7 +10,7 @@ inputs:
     description: Address of the app, if it differs from the recording.
   output:
     description: Output folder.
-    default: retake-output
+    default: demo-output
 runs:
   using: composite
   steps:
@@ -28,5 +28,5 @@ runs:
         grep -v '!\[' "$OUTPUT/guide.md" >> "$GITHUB_STEP_SUMMARY"
     - uses: actions/upload-artifact@v5
       with:
-        name: retake
+        name: demo-recorder
         path: ${{ inputs.output }}

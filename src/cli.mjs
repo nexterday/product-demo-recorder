@@ -11,32 +11,32 @@ import { applyRepairs, replay, StepError } from './replay.mjs';
 import { translated, variants } from './variants.mjs';
 import { prepare, privateFile, saveSession, startUrl } from './session.mjs';
 
-const HELP = `retake: record a web app once, regenerate its video and guide any time
+const HELP = `demo-recorder: record a web app once, regenerate its video and guide any time
 
-  retake record <url> [-o demo.flow.json] [--title "Create a project"]
+  demo-recorder record <url> [-o demo.flow.json] [--title "Create a project"]
       Opens Chrome. Click through your app, then close the window.
-  retake login <url> [-o .retake/session.json]
+  demo-recorder login <url> [-o .demo-recorder/session.json]
       Opens Chrome. Sign in, then close the window. Use the result with --session.
-  retake render <flow.json> [-o out/<name>] [--url <url>] [--update] [--accept <step>] [--skip <step>] [--no-video]
+  demo-recorder render <flow.json> [-o out/<name>] [--url <url>] [--update] [--accept <step>] [--skip <step>] [--no-video]
       Replays the flow and writes demo.mp4, guide.md and images.
       --update saves renamed or moved elements back into the flow.
       --accept confirms the closest match for a step that was refused.
       --skip leaves out a step that no longer exists.
       --locale de,fr  --theme light,dark  --device desktop,tablet,mobile
       Makes one set of files per combination. {locale} in --url is replaced.
-  retake repair <flow.json> [--url <url>]
+  demo-recorder repair <flow.json> [--url <url>]
       Opens the app at each broken step so you can show the new way, then saves the flow.
-  retake compare <old output> <new output> [-o comparison]
+  demo-recorder compare <old output> <new output> [-o comparison]
       Shows what changed between two runs, step by step.
-  retake check <flow.json> [--url <url>]
+  demo-recorder check <flow.json> [--url <url>]
       Replays without output. Exit code 1 if the interface changed, 2 if a step is broken.
 
 Before a recording or replay:
   --reset <command>      Restores your test data. Runs in your shell.
   --login <flow.json>    Signs in by replaying a recorded login.
-  --session <file>       Uses a session saved with "retake login".
+  --session <file>       Uses a session saved with "demo-recorder login".
 
-These options can also be stored in retake.config.json, or another file named with --config:
+These options can also be stored in demo-recorder.config.json, or another file named with --config:
   { "url": "http://localhost:8000", "reset": "npm run db:reset", "login": "login.flow.json" }
 `;
 
@@ -49,7 +49,7 @@ const drifted = (step) => !step.exact || step.renamed;
 
 // Paths in the config are relative to it; command-line options win.
 async function settings() {
-  const file = resolve(values.config || 'retake.config.json');
+  const file = resolve(values.config || 'demo-recorder.config.json');
   const text = await readFile(file, 'utf8').catch(() => null);
   if (text === null && values.config) throw new StepError(`No config file at ${file}.`);
   const config = JSON.parse(text || '{}');
@@ -62,7 +62,7 @@ async function settings() {
 async function main() {
   if (values.help || !command || !input) return void console.log(HELP);
   if (command === 'login') {
-    const file = resolve(values.out || '.retake/session.json');
+    const file = resolve(values.out || '.demo-recorder/session.json');
     log('Sign in, then close the Chrome window (or press Ctrl+C here).');
     await saveSession(input, file);
     return log(`Saved the session to ${file}. It gives access to your account: do not commit or share it.`);
@@ -84,7 +84,7 @@ async function main() {
     return log(`Saved ${flow.steps.length} steps to ${out}`);
   }
   if (command === 'compare') {
-    if (!second) throw new StepError('Name two output folders: retake compare <old> <new>.');
+    if (!second) throw new StepError('Name two output folders: demo-recorder compare <old> <new>.');
     const out = resolve(values.out || 'comparison');
     const { changed, total } = await compare(resolve(input), resolve(second), out);
     return log(`${changed} of ${total} steps look different. Wrote ${out}`);
@@ -114,7 +114,7 @@ async function main() {
   const take = await replay(flow, { url, state: await prepare({ ...setup, url }), capture: command === 'render' && !looks.length, accept: values.accept.map(Number), skip, log });
   const changed = take.steps.filter(drifted);
   if (command === 'check') {
-    log(changed.length ? `${changed.length} step(s) changed. Run "retake render" to refresh.` : 'All steps still match.');
+    log(changed.length ? `${changed.length} step(s) changed. Run "demo-recorder render" to refresh.` : 'All steps still match.');
     process.exitCode = changed.length ? 1 : 0;
     return;
   }
@@ -152,7 +152,7 @@ async function main() {
 main().catch(async (error) => {
   console.error(error instanceof StepError ? error.message : error);
   if (error.screenshot) {
-    const file = resolve('.retake/failure.png');
+    const file = resolve('.demo-recorder/failure.png');
     await privateFile(file, error.screenshot);
     console.error(`The page at that moment: ${file}`);
   }

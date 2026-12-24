@@ -14,7 +14,7 @@ export function startUrl(flowUrl, override) {
 // Sessions and failure pictures are private, so the folder keeps itself out of git.
 export async function privateFile(file, data) {
   await mkdir(dirname(file), { recursive: true });
-  if (basename(dirname(file)) === '.retake') await writeFile(join(dirname(file), '.gitignore'), '*\n');
+  if (basename(dirname(file)) === '.demo-recorder') await writeFile(join(dirname(file), '.gitignore'), '*\n');
   await writeFile(file, data, { mode: 0o600 });
   await chmod(file, 0o600);
 }
@@ -57,5 +57,5 @@ export async function prepare({ reset, login, session, url } = {}) {
     return (await replay(flow, { url: startUrl(flow.url, url && new URL(url).origin), capture: false })).state;
   }
   if (!session) return undefined;
-  try { return JSON.parse(await readFile(session, 'utf8')); } catch { throw new StepError(`No session in ${session}. Run "retake login <url>" first.`); }
+  try { return JSON.parse(await readFile(session, 'utf8')); } catch { throw new StepError(`No session in ${session}. Run "demo-recorder login <url>" first.`); }
 }

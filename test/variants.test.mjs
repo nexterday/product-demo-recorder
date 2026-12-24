@@ -14,7 +14,7 @@ const root = fileURLToPath(new URL('..', import.meta.url)), FLOW = join(root, 'd
 let dir, v1, v2;
 const cli = (...args) => new Promise((done) => execFile(process.execPath, [join(root, 'src/cli.mjs'), ...args], { cwd: dir }, (error, out, err) => done({ code: error?.code || 0, text: out + err })));
 
-before(async () => { dir = await mkdtemp(join(tmpdir(), 'retake-')); [v1, v2] = await Promise.all([serve(1), serve(2)]); });
+before(async () => { dir = await mkdtemp(join(tmpdir(), 'demo-recorder-')); [v1, v2] = await Promise.all([serve(1), serve(2)]); });
 after(async () => { v1.close(); v2.close(); await rm(dir, { recursive: true, force: true }); });
 
 test('one recording becomes other languages, themes and devices', async () => {

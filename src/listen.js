@@ -1,11 +1,11 @@
 // Runs inside the page while recording and reports what the user does.
 (() => {
-  if (window.__retakeListening) return;
-  window.__retakeListening = true;
-  const lib = () => window.__retakeLib;
+  if (window.__demoRecorderListening) return;
+  window.__demoRecorderListening = true;
+  const lib = () => window.__demoRecorderLib;
   const send = (step) => {
     try { if (window.frameElement) step.frame = lib().describeFrame(window.frameElement); } catch { /* another site's frame */ }
-    return window.__retakeStep(step);
+    return window.__demoRecorderStep(step);
   };
   const TEXT = 'input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]):not([type=file]),textarea,[contenteditable=true],[contenteditable=""]';
 
