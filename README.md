@@ -8,7 +8,7 @@ change, one command makes them all again.
 
 The program is at an early stage, and the format of the recordings may still change before version 1.0.
 
-![Figure 1. A recording of four steps drawn as a strip of film. The old fourth step is cut out and replaced by a new one. The strip gives a video, an animated image, an interactive demo and a written guide.](docs/images/figure-1.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. A recording of four steps: New project, Project name, Team and Save. The old fourth step is crossed out and replaced by a new one, Create. One command then makes a video, an animated image, an interactive demo and a written guide."></picture>
 
 *Figure 1. If one step changes, only that step is shown again. The rest of the recording stays.*
 
