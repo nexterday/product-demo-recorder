@@ -2,19 +2,10 @@
 
 Records a task in a web application once, and makes the video and the guide again whenever the application changes.
 
-Screenshots and videos in a manual are out of date after the next redesign. With this program, you click through a task once in
-Chrome. From that recording it makes a video, an animated image, an interactive demo and a written guide with pictures. After a
-change, one command makes them all again.
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.svg"><img src="docs/images/overview-light.svg" width="100%" alt="A button in an application was called Save and is now called Create. In a manual made by hand, the picture still shows Save. With this program, one command makes the pictures again, and the manual shows Create."></picture>
 
-The program is at an early stage, and the format of the recordings may still change before version 1.0.
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. A recording of four steps: New project, Project name, Team and Save. The old fourth step is crossed out and replaced by a new one, Create. One command then makes a video, an animated image, an interactive demo and a written guide."></picture>
-
-*Figure 1. If one step changes, only that step is shown again. The rest of the recording stays.*
-
-## Procedure
-
-You need Node.js 20 or later and Google Chrome.
+It is made for people who write manuals and help pages. You click through a task once in Chrome. From that recording, one command makes a
+video, an animated image, an interactive demo and a written guide with pictures.
 
 ```bash
 npm install -g product-demo-recorder
@@ -22,37 +13,48 @@ demo-recorder record http://localhost:3000 -o create-project.flow.json
 demo-recorder render create-project.flow.json
 ```
 
-The second line opens Chrome. Click through the task, then press the red Stop button. The third line makes the files. Run it again
-after each change of the application.
-
-A replay really clicks, so use a test system. [Getting started](docs/getting-started.md) explains this with a sample application.
-
 ![Creating a project in a sample app, recorded with Product Demo Recorder](https://raw.githubusercontent.com/nexterday/product-demo-recorder/main/docs/images/demo.webp)
 
-*Figure 2. The animated image of a real recording, made with the sample application.*
+*The animated image of a real recording, made with the sample application.*
 
-## When the application changes
+The program is at an early stage, and the format of the recordings may still change before version 1.0.
 
-The program looks for each button by its role, name and surroundings, not by its place in the code.
+## What happens when ...
 
-| Change | What happens |
-|:--|:--|
-| Moved, restyled or slightly reworded | The step is found and reported |
-| Completely reworded | The program stops and names the closest match; `--accept` confirms it |
-| Replaced by other steps | `demo-recorder repair` opens the page, and you show the new way |
-| Removed | `--skip` leaves the step out |
+Five cases, always drawn in the same way: the application above, the steps of the recording below. A filled step works.
 
-If no match is safe, the program stops. It does not click something else.
+### ... a button moves?
 
-## Further uses
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-moved-dark.svg"><img src="docs/images/scene-moved-light.svg" width="100%" alt="Three steps. In the recording, the button New project is on the left. After a redesign it is on the right. The program finds it by its name, and all four steps of the recording work."></picture>
 
-- **Languages, dark mode and phones.** `--locale en,de --theme light,dark --device desktop,mobile` makes one set of files for each
-  combination. Captions exist in English, German, French, Spanish and Italian.
-- **Comparison.** `demo-recorder compare out/v1 out/v2` shows two versions side by side, with the changes marked.
-- **Automatic checks.** `demo-recorder check` tells a build server whether a recording still works. See
-  [screenshots in CI](docs/ci.md).
+**You:** run `render` again. Small changes of the wording are found too, and reported.
 
-## Scope
+### ... a button gets a new name?
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-renamed-dark.svg"><img src="docs/images/scene-renamed-light.svg" width="100%" alt="Three steps. Step 4 clicks on Save, but the page has only a button Create project. The program stops, names Create project as the closest match and leaves the old files as they are. You confirm with accept 4 and update, and the new name is saved."></picture>
+
+**You:** look at the suggestion and confirm it. If no match is safe, the program stops. It does not click something else.
+
+### ... a step is replaced by others?
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-repair-dark.svg"><img src="docs/images/scene-repair-light.svg" width="100%" alt="Three steps. A button became a menu, and step 3 of the recording no longer works. The command repair opens Chrome at this step, and you show the new way with two clicks. The recording now has the steps 1, 2, two new ones and 4."></picture>
+
+**You:** run `demo-recorder repair` and show the new way. With `--skip`, a step that no longer exists is left out.
+
+### ... there is a password?
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-password-dark.svg"><img src="docs/images/scene-password-light.svg" width="100%" alt="Three steps. While recording you type a password. The recording holds only the name of a variable, DEMO_PASSWORD. For a later run you set this variable on your computer, and the pictures show dots."></picture>
+
+**You:** set the variable before each run. Other text that you type is saved and visible, so use sample data.
+[Logins and test data](docs/logins-and-test-data.md)
+
+### ... nobody notices that the application has changed?
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-ci-dark.svg"><img src="docs/images/scene-ci-light.svg" width="100%" alt="Three steps. A developer changes the application. The build server replays the recording with the command check. The exit code tells the result: 0 if all steps match, 1 if something changed, 2 if a step is broken."></picture>
+
+**You:** add `demo-recorder check` to your build server once. [Screenshots in CI](docs/ci.md)
+
+## What it cannot do
 
 Drag and drop, file uploads and menus that open on hover are not supported. Buttons without any text or label are hard to find
 again. There is no editor, no statistics and no team function; hosted services such as Arcade or Supademo offer these. All limits
@@ -68,8 +70,22 @@ Seventeen steps were found without help, two needed a repair, and one no longer 
 
 The program was improved during this trial, so results with other applications may be lower.
 
-Further reading: [logins and test data](docs/logins-and-test-data.md), [format of recordings](docs/flow-files.md),
-[changes](CHANGELOG.md), [contributing](CONTRIBUTING.md). Please report security problems as described in the
+## Set it up
+
+1. Install Node.js 20 or later and Google Chrome.
+2. Use a test system. **A replay really clicks.**
+3. Run the three commands [at the top](#product-demo-recorder). The second one opens Chrome: click through the task, then press the red
+   Stop button.
+4. Run the third command again after each change of the application.
+
+| You want to | Page |
+|:--|:--|
+| Try it with a sample application | [Getting started](docs/getting-started.md) |
+| Know when a step is found again | [How steps are matched](docs/matching.md) |
+| Make sets per language, dark mode or phone, or compare two versions | [More than one set of files](docs/variants.md) |
+| Edit a recording by hand | [Format of recordings](docs/flow-files.md) |
+
+See also [changes](CHANGELOG.md) and [contributing](CONTRIBUTING.md). Please report security problems as described in the
 [security policy](SECURITY.md).
 
 ## Colophon

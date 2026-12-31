@@ -8,6 +8,17 @@ Product Demo Recorder stores a description of each element, not a selector: its 
 
 Some matches are never made. A harmless button is not replaced by one that deletes, resets or cancels something, and a password is only typed into a password field.
 
+## When the application changes
+
+| Change | What happens |
+|:--|:--|
+| Moved, restyled or slightly reworded | The step is found and reported |
+| Completely reworded | The program stops and names the closest match; `--accept` confirms it |
+| Replaced by other steps | `demo-recorder repair` opens the page, and you show the new way |
+| Removed | `--skip` leaves the step out |
+
+`--update` saves new names and places in the recording.
+
 ## Test with a real redesign
 
 Two everyday tasks were recorded on Moodle 4.5 and replayed on Moodle 5.3.

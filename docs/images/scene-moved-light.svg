@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. In the recording, the button New project is on the left. After a redesign it is on the right. The program finds it by its name, and all four steps of the recording work.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="170" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 recorded once</text>
+<rect x="20" y="54" width="248" height="84" rx="5" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<path d="M20 72h248" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<rect x="32" y="92" width="115" height="28" rx="5" fill="none" stroke="#1f2328" stroke-width="2.2"/>
+<text x="89.3" y="111" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">New project</text>
+<path d="M139 112l0 22 6-5 5 10 5-3-5-9 8-1z" fill="#1f2328" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M20 168H268" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="20" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="39.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="90" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="109.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="160" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="179.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="230" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="249.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">4</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">You clicked through the</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">task: four steps.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="119" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 redesign</text>
+<rect x="326" y="54" width="248" height="84" rx="5" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<path d="M326 72h248" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<rect x="438" y="92" width="115" height="28" rx="5" fill="none" stroke="#1f2328" stroke-width="2.2"/>
+<text x="495.3" y="111" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">New project</text>
+<path d="M326 168H574" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="326" y="154" width="38" height="28" rx="4" fill="#ffffff" stroke="#8c959f" stroke-width="2.2"/>
+<text x="345.0" y="173" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="396" y="154" width="38" height="28" rx="4" fill="#ffffff" stroke="#8c959f" stroke-width="2.2"/>
+<text x="415.0" y="173" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="466" y="154" width="38" height="28" rx="4" fill="#ffffff" stroke="#8c959f" stroke-width="2.2"/>
+<text x="485.0" y="173" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="536" y="154" width="38" height="28" rx="4" fill="#ffffff" stroke="#8c959f" stroke-width="2.2"/>
+<text x="555.0" y="173" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">4</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The button is now on the</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">other side.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="150" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 one command</text>
+<rect x="632" y="54" width="248" height="84" rx="5" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<path d="M632 72h248" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<rect x="744" y="92" width="115" height="28" rx="5" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+<text x="801.3" y="111" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">New project</text>
+<path d="M851 112l0 22 6-5 5 10 5-3-5-9 8-1z" fill="#1f2328" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M632 168H880" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="632" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="651.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="702" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="721.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="772" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="791.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="842" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="861.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">4</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">It is found by its name.</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The files are new.</text>
+</g>
+</svg>
