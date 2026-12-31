@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. Step 4 clicks on Save, but the page has only a button Create project. The program stops, names Create project as the closest match and leaves the old files as they are. You confirm with accept 4 and update, and the new name is saved.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 a new name</text>
+<rect x="20" y="54" width="248" height="84" rx="5" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<path d="M20 72h248" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<rect x="102" y="92" width="140" height="28" rx="5" fill="none" stroke="#1f2328" stroke-width="2.2"/>
+<text x="172.2" y="111" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">Create project</text>
+<path d="M20 168H268" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="20" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="39.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="90" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="109.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="160" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="179.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="230" y="154" width="38" height="28" rx="4" fill="#ffffff" stroke="#b42318" stroke-width="2.2"/>
+<path d="M242 161l14 14m0-14l-14 14" fill="none" stroke="#b42318" stroke-width="2.8"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Step 4 looks for Save. It</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">is gone.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="119" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 it stops</text>
+<rect x="326" y="54" width="248" height="84" rx="5" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<path d="M326 72h248" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<text x="338" y="94" font-size="14" font-weight="700" fill="#59636e" text-anchor="start" xml:space="preserve">closest on the page:</text>
+<text x="338" y="113" font-size="14" font-weight="700" fill="#b42318" text-anchor="start" xml:space="preserve">Create project (32%)</text>
+<path d="M326 168H574" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="326" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="345.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="396" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="415.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="466" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="485.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="536" y="154" width="38" height="28" rx="4" fill="#ffffff" stroke="#b42318" stroke-width="2.2"/>
+<path d="M548 161l14 14m0-14l-14 14" fill="none" stroke="#b42318" stroke-width="2.8"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">It does not guess. Your</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">old files stay.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="150" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 you confirm</text>
+<rect x="632" y="54" width="248" height="84" rx="5" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<path d="M632 72h248" fill="none" stroke="#8c959f" stroke-width="2.2"/>
+<text x="644" y="94" font-size="14" font-weight="700" fill="#59636e" text-anchor="start" xml:space="preserve">render ...</text>
+<text x="644" y="113" font-size="14" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">--accept 4 --update</text>
+<path d="M632 168H880" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 5"/>
+<rect x="632" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="651.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">1</text>
+<rect x="702" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="721.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">2</text>
+<rect x="772" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="791.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">3</text>
+<rect x="842" y="154" width="38" height="28" rx="4" fill="#0f766e" stroke="#0f766e" stroke-width="2.2"/>
+<text x="861.0" y="173" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" xml:space="preserve">4</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The new name is saved for</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">the next time.</text>
+</g>
+</svg>

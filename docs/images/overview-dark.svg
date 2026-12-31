@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 254" role="img" aria-labelledby="t">
+<title id="t">A button in an application was called Save and is now called Create. In a manual made by hand, the picture still shows Save. With this program, one command makes the pictures again, and the manual shows Create.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="436" height="232" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="232" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">pictures made by hand</text>
+<rect x="24" y="72" width="186" height="92" rx="5" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<path d="M24 90h186" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<text x="117.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">manual</text>
+<rect x="89.8" y="112" width="54" height="28" rx="5" fill="none" stroke="#ff9b8f" stroke-width="2.2"/>
+<text x="117.0" y="131" font-size="14" font-weight="700" fill="#ff9b8f" text-anchor="middle" xml:space="preserve">Save</text>
+<rect x="228" y="72" width="186" height="92" rx="5" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<path d="M228 90h186" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<text x="321.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">application</text>
+<rect x="285.2" y="112" width="72" height="28" rx="5" fill="none" stroke="#e6edf3" stroke-width="2.2"/>
+<text x="321.0" y="131" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Create</text>
+<text x="24" y="224" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The manual shows the old button.</text>
+<rect x="462" y="16" width="436" height="232" fill="none" stroke="#5eead4" stroke-width="1.6"/>
+<rect x="476" y="4" width="191" height="24" fill="#0d1117"/>
+<text x="484" y="22" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">with this program</text>
+<rect x="484" y="72" width="186" height="92" rx="5" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<path d="M484 90h186" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<text x="577.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">manual</text>
+<rect x="541.2" y="112" width="72" height="28" rx="5" fill="none" stroke="#5eead4" stroke-width="2.2"/>
+<text x="577.0" y="131" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">Create</text>
+<rect x="688" y="72" width="186" height="92" rx="5" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<path d="M688 90h186" fill="none" stroke="#6e7681" stroke-width="2.2"/>
+<text x="781.0" y="62" font-size="14" font-weight="400" fill="#9198a1" text-anchor="middle" xml:space="preserve">application</text>
+<rect x="745.2" y="112" width="72" height="28" rx="5" fill="none" stroke="#e6edf3" stroke-width="2.2"/>
+<text x="781.0" y="131" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">Create</text>
+<text x="484" y="224" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">One command makes all pictures again.</text>
+</g>
+</svg>
